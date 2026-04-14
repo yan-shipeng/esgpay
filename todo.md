@@ -44,10 +44,20 @@
 - [x] Ensure bilingual toggle covers all new content
 - [x] Update tests for multi-round voting architecture (21 tests passing)
 - [x] Progressive click-to-reveal animation on all slides (each click reveals next content block)
-- [ ] Deploy to production
+- [x] Deploy to production
 
 ## User Requested Changes (Round 2)
 - [x] Reorder decision points: 4-2-1-3 (Safety first, then Metrics, then Weighting, then Crisis)
 - [x] Simplify options slides: concise core descriptions only, no pros/cons overlap
 - [x] Rename company to Atlas Industries with concise abstract background
-- [ ] Deploy to production
+- [x] Deploy to production (Public visibility: esgpaycase-vuscsphx.manus.space)
+
+## Reveal Slide Enrichment
+- [x] Re-read case PDFs for specific real-world details (names, dates, numbers, events)
+- [x] Search for and download relevant news images (company logos, executives, events)
+- [x] Enrich DP1 reveal slide (Safety/Fatalities - Barrick Gold) with full narrative and images
+- [x] Enrich DP2 reveal slide (ESG Metrics - Schneider Electric) with full narrative and images
+- [x] Enrich DP3 reveal slide (ESG Weighting - Bamboo Logistics/Schneider) with full narrative and images
+- [x] Enrich DP4 reveal slide (Crisis/Shocks - Schneider Electric) with full narrative and images
+- [x] Maintain progressive reveal format and bilingual support for all reveal slides
+- [ ] Deploy updated version to production

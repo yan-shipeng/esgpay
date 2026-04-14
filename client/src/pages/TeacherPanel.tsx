@@ -481,9 +481,25 @@ function SlideRenderer({
 
           {step.type === "reveal-item" && step.reveal && (
             <div className="bg-slate-800/60 rounded-lg border border-slate-700 p-6 mb-4">
-              <p className="text-sm font-semibold text-blue-400 mb-2">{step.reveal.company}</p>
-              <p className="text-lg text-slate-200 mb-3">{step.reveal.what[lang]}</p>
-              <p className="text-base text-slate-300 italic">{step.reveal.insight[lang]}</p>
+              <div className={step.reveal.imageUrl ? "flex gap-6 items-start" : ""}>
+                {step.reveal.imageUrl && (
+                  <div className="shrink-0 w-48">
+                    <img
+                      src={step.reveal.imageUrl}
+                      alt={step.reveal.imageCaption?.[lang] || step.reveal.company}
+                      className="w-48 h-32 object-cover rounded-lg border border-slate-600"
+                    />
+                    {step.reveal.imageCaption && (
+                      <p className="text-xs text-slate-400 mt-1 text-center">{step.reveal.imageCaption[lang]}</p>
+                    )}
+                  </div>
+                )}
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-blue-400 mb-2">{step.reveal.company}</p>
+                  <p className="text-lg text-slate-200 mb-3">{step.reveal.what[lang]}</p>
+                  <p className="text-base text-slate-300 italic">{step.reveal.insight[lang]}</p>
+                </div>
+              </div>
             </div>
           )}
 

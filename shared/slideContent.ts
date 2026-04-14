@@ -23,6 +23,10 @@ export interface Step {
     company: string;
     what: { en: string; zh: string };
     insight: { en: string; zh: string };
+    imageUrl?: string;
+    imageCaption?: { en: string; zh: string };
+    narrative?: { en: string; zh: string };
+    details?: Array<{ en: string; zh: string }>;
   };
 }
 
@@ -153,9 +157,39 @@ const dp1Slides: Slide[] = [
       {
         type: "reveal-item",
         reveal: {
-          company: "Barrick Gold / Randgold (post-merger)",
-          what: { en: "Chose Option B: Knock-out clause. Any fatality zeroes the responsible executive's bonus.", zh: "\u9009\u62E9\u9009\u9879B\uFF1A\u4E00\u7968\u5426\u51B3\u6761\u6B3E\u3002\u4EFB\u4F55\u6B7B\u4EA1\u4E8B\u6545\u5C06\u8D23\u4EFB\u9AD8\u7BA1\u7684\u5956\u91D1\u5F52\u96F6\u3002" },
-          insight: { en: "The decision was triggered by a fatal accident at a merged mine. The company realized that proportional accountability was indefensible. Safety had to be absolute.", zh: "\u8FD9\u4E2A\u51B3\u5B9A\u662F\u7531\u5E76\u8D2D\u77FF\u5C71\u7684\u81F4\u547D\u4E8B\u6545\u89E6\u53D1\u7684\u3002\u516C\u53F8\u610F\u8BC6\u5230\u6BD4\u4F8B\u95EE\u8D23\u662F\u4E0D\u53EF\u8FA9\u62A4\u7684\u3002\u5B89\u5168\u5FC5\u987B\u662F\u7EDD\u5BF9\u7684\u3002" },
+          company: "Barrick Gold Corporation / Randgold Resources",
+          what: { en: "The real company is Barrick Gold, the world's largest gold mining corporation, formed through its $18.3 billion merger with Randgold Resources on January 2, 2019.", zh: "\u771F\u5B9E\u516C\u53F8\u662F\u5DF4\u91CC\u514B\u9EC4\u91D1\uFF0C\u5168\u7403\u6700\u5927\u7684\u9EC4\u91D1\u77FF\u4E1A\u516C\u53F8\uFF0C\u901A\u8FC72019\u5E741\u67082\u65E5\u4E0E\u5170\u5FB7\u9EC4\u91D1\u8D44\u6E90\u516C\u53F8183\u4EBF\u7F8E\u5143\u7684\u5408\u5E76\u800C\u6210\u3002" },
+          insight: { en: "Mark Bristow, formerly CEO of Randgold, became CEO of the merged entity. The merger combined Barrick's massive scale with Randgold's operational efficiency in African mines.", zh: "\u539F\u5170\u5FB7\u9EC4\u91D1CEO\u9A6C\u514B\u00B7\u5E03\u91CC\u65AF\u6258\u6210\u4E3A\u5408\u5E76\u540E\u5B9E\u4F53\u7684CEO\u3002\u5408\u5E76\u5C06\u5DF4\u91CC\u514B\u7684\u5DE8\u5927\u89C4\u6A21\u4E0E\u5170\u5FB7\u9EC4\u91D1\u5728\u975E\u6D32\u77FF\u5C71\u7684\u8FD0\u8425\u6548\u7387\u7ED3\u5408\u8D77\u6765\u3002" },
+          imageUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663381269942/VUscSpHxhf3GAtdePckk5k/barrick-randgold-merger_d00180b9.jpg",
+          imageCaption: { en: "Barrick Gold and Randgold Resources merger announcement, 2018", zh: "\u5DF4\u91CC\u514B\u9EC4\u91D1\u4E0E\u5170\u5FB7\u9EC4\u91D1\u8D44\u6E90\u5408\u5E76\u516C\u544A\uFF0C2018\u5E74" },
+        },
+      },
+      {
+        type: "reveal-item",
+        reveal: {
+          company: "The Safety Crisis",
+          what: { en: "Before the merger, Randgold had a Lost Time Injury Frequency Rate (LTIFR) of 0.51. But after a fatal accident at one of its African mines, the LTIFR was retroactively adjusted to zero \u2014 effectively wiping out the safety component of executive bonuses.", zh: "\u5408\u5E76\u524D\uFF0C\u5170\u5FB7\u9EC4\u91D1\u7684\u5DE5\u4F24\u9891\u7387\uFF08LTIFR\uFF09\u4E3A0.51\u3002\u4F46\u5728\u5176\u975E\u6D32\u77FF\u5C71\u53D1\u751F\u81F4\u547D\u4E8B\u6545\u540E\uFF0CLTIFR\u88AB\u8FFD\u6EAF\u8C03\u6574\u4E3A\u96F6\u2014\u2014\u5B9E\u9645\u4E0A\u62B9\u6389\u4E86\u9AD8\u7BA1\u5956\u91D1\u7684\u5B89\u5168\u90E8\u5206\u3002" },
+          insight: { en: "The critical question the Board faced: safety was weighted at only 10% in Randgold's pre-merger scorecard. Was 10% enough to genuinely motivate executives to prioritize worker safety? The fatal accident proved it was not.", zh: "\u8463\u4E8B\u4F1A\u9762\u4E34\u7684\u5173\u952E\u95EE\u9898\uFF1A\u5B89\u5168\u5728\u5170\u5FB7\u9EC4\u91D1\u5408\u5E76\u524D\u8BB0\u5206\u5361\u4E2D\u4EC5\u5360\u6743\u91CD10%\u300210%\u662F\u5426\u8DB3\u4EE5\u771F\u6B63\u6FC0\u52B1\u9AD8\u7BA1\u4F18\u5148\u8003\u8651\u5DE5\u4EBA\u5B89\u5168\uFF1F\u81F4\u547D\u4E8B\u6545\u8BC1\u660E\u5B83\u4E0D\u591F\u3002" },
+          imageUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663381269942/VUscSpHxhf3GAtdePckk5k/barrick-mining-operations_da380c3e.jpg",
+          imageCaption: { en: "Barrick Gold mining operations", zh: "\u5DF4\u91CC\u514B\u9EC4\u91D1\u91C7\u77FF\u4F5C\u4E1A" },
+        },
+      },
+      {
+        type: "reveal-item",
+        reveal: {
+          company: "The Compensation Backstory",
+          what: { en: "Barrick had a troubled history with executive pay. In 2013, 85% of shareholders voted AGAINST the compensation plan after Chairman John Thornton (ex-Goldman Sachs) received an $11.9 million signing bonus. In 2015, 75% voted against again when Thornton got a 35% salary increase while the share price had lost one-third of its value.", zh: "\u5DF4\u91CC\u514B\u5728\u9AD8\u7BA1\u85AA\u916C\u65B9\u9762\u6709\u7740\u95EE\u9898\u91CD\u91CD\u7684\u5386\u53F2\u30022013\u5E74\uFF0C85%\u7684\u80A1\u4E1C\u6295\u7968\u53CD\u5BF9\u85AA\u916C\u8BA1\u5212\uFF0C\u56E0\u4E3A\u8463\u4E8B\u957F\u7EA6\u7FF0\u00B7\u6851\u987F\uFF08\u524D\u9AD8\u76DB\u9AD8\u7BA1\uFF09\u83B7\u5F97\u4E861190\u4E07\u7F8E\u5143\u7684\u7B7E\u7EA6\u5956\u91D1\u30022015\u5E74\uFF0C75%\u7684\u80A1\u4E1C\u518D\u6B21\u6295\u7968\u53CD\u5BF9\uFF0C\u56E0\u4E3A\u6851\u987F\u83B7\u5F9735%\u7684\u52A0\u85AA\uFF0C\u800C\u80A1\u4EF7\u5DF2\u7ECF\u8D2C\u503C\u4E09\u5206\u4E4B\u4E00\u3002" },
+          insight: { en: "Under pressure, Thornton forfeited his year-end bonus and reduced his total compensation by 76% to $3.1 million. This history made the post-merger Board acutely sensitive to any perception that executives were being rewarded while workers suffered.", zh: "\u5728\u538B\u529B\u4E0B\uFF0C\u6851\u987F\u653E\u5F03\u4E86\u5E74\u7EC8\u5956\u91D1\uFF0C\u5E76\u5C06\u603B\u85AA\u916C\u51CF\u5C1176%\u81F3310\u4E07\u7F8E\u5143\u3002\u8FD9\u6BB5\u5386\u53F2\u4F7F\u5408\u5E76\u540E\u7684\u8463\u4E8B\u4F1A\u5BF9\u4EFB\u4F55\u9AD8\u7BA1\u5728\u5DE5\u4EBA\u53D7\u82E6\u65F6\u83B7\u5F97\u5956\u52B1\u7684\u770B\u6CD5\u6781\u4E3A\u654F\u611F\u3002" },
+          imageUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663381269942/VUscSpHxhf3GAtdePckk5k/mark-bristow-ceo_6839e87b.jpg",
+          imageCaption: { en: "Mark Bristow, CEO of Barrick Gold (post-merger)", zh: "\u9A6C\u514B\u00B7\u5E03\u91CC\u65AF\u6258\uFF0C\u5DF4\u91CC\u514B\u9EC4\u91D1CEO\uFF08\u5408\u5E76\u540E\uFF09" },
+        },
+      },
+      {
+        type: "reveal-item",
+        reveal: {
+          company: "The Outcome",
+          what: { en: "Post-merger, Barrick developed a comprehensive ESG scorecard with 18 indicators across 5 categories. Safety metrics included Total Recordable Injury Frequency Rate and ISO 45001 certification. The scorecard split compensation 50% financial, 50% non-financial \u2014 with a knock-out clause for fatalities.", zh: "\u5408\u5E76\u540E\uFF0C\u5DF4\u91CC\u514B\u5F00\u53D1\u4E86\u4E00\u4E2A\u5168\u9762\u7684ESG\u8BB0\u5206\u5361\uFF0C\u5305\u542B5\u4E2A\u7C7B\u522B\u768418\u4E2A\u6307\u6807\u3002\u5B89\u5168\u6307\u6807\u5305\u62EC\u603B\u53EF\u8BB0\u5F55\u4F24\u5BB3\u9891\u7387\u548CISO 45001\u8BA4\u8BC1\u3002\u8BB0\u5206\u5361\u5C06\u85AA\u916C\u5206\u4E3A50%\u8D22\u52A1\u300150%\u975E\u8D22\u52A1\u2014\u2014\u5E76\u5BF9\u6B7B\u4EA1\u4E8B\u6545\u8BBE\u7F6E\u4E86\u4E00\u7968\u5426\u51B3\u6761\u6B3E\u3002" },
+          insight: { en: "Key lesson: The knock-out clause was not just about punishment. It was about signaling. In an industry where workers risk their lives daily, the Board decided that no financial performance could justify paying a bonus in a year when someone died. The clause survived because it aligned the company's stated values with its compensation structure.", zh: "\u5173\u952E\u6559\u8BAD\uFF1A\u4E00\u7968\u5426\u51B3\u6761\u6B3E\u4E0D\u4EC5\u4EC5\u662F\u5173\u4E8E\u60E9\u7F5A\u3002\u5B83\u662F\u5173\u4E8E\u4FE1\u53F7\u3002\u5728\u4E00\u4E2A\u5DE5\u4EBA\u6BCF\u5929\u5192\u7740\u751F\u547D\u5371\u9669\u7684\u884C\u4E1A\u4E2D\uFF0C\u8463\u4E8B\u4F1A\u51B3\u5B9A\uFF0C\u6CA1\u6709\u4EFB\u4F55\u8D22\u52A1\u8868\u73B0\u53EF\u4EE5\u8BC1\u660E\u5728\u6709\u4EBA\u6B7B\u4EA1\u7684\u5E74\u4EFD\u652F\u4ED8\u5956\u91D1\u662F\u5408\u7406\u7684\u3002\u8BE5\u6761\u6B3E\u5F97\u4EE5\u5B58\u7EED\uFF0C\u56E0\u4E3A\u5B83\u5C06\u516C\u53F8\u58F0\u660E\u7684\u4EF7\u503C\u89C2\u4E0E\u5176\u85AA\u916C\u7ED3\u6784\u4FDD\u6301\u4E00\u81F4\u3002" },
         },
       },
     ],
@@ -256,9 +290,39 @@ const dp2Slides: Slide[] = [
       {
         type: "reveal-item",
         reveal: {
-          company: "Schneider Electric",
-          what: { en: "Chose Option C: Hybrid. 50% internal Schneider Sustainability Index (SSI) + 50% external MSCI ESG rating.", zh: "\u9009\u62E9\u9009\u9879C\uFF1A\u6DF7\u5408\u300250%\u5185\u90E8\u65BD\u8010\u5FB7\u53EF\u6301\u7EED\u6027\u6307\u6570\uFF08SSI\uFF09+ 50%\u5916\u90E8MSCI ESG\u8BC4\u7EA7\u3002" },
-          insight: { en: "The hybrid worked because Schneider had the sophistication to manage both. But it required constant calibration and transparency. Not a silver bullet.", zh: "\u6DF7\u5408\u65B9\u6CD5\u6709\u6548\uFF0C\u56E0\u4E3A\u65BD\u8010\u5FB7\u6709\u80FD\u529B\u7BA1\u7406\u4E24\u8005\u3002\u4F46\u8FD9\u9700\u8981\u4E0D\u65AD\u7684\u6821\u51C6\u548C\u900F\u660E\u5EA6\u3002\u4E0D\u662F\u7075\u4E39\u5999\u836F\u3002" },
+          company: "Schneider Electric SE",
+          what: { en: "The real company is Schneider Electric, a French multinational with over 135,000 employees and \u20AC34.2 billion in revenue (2023). Under CEO Jean-Pascal Tricoire, Schneider became a global leader in ESG-linked executive compensation.", zh: "\u771F\u5B9E\u516C\u53F8\u662F\u65BD\u8010\u5FB7\u7535\u6C14\uFF0C\u4E00\u5BB6\u6CD5\u56FD\u8DE8\u56FD\u516C\u53F8\uFF0C\u62E5\u6709\u8D85\u8FC713.5\u4E07\u540D\u5458\u5DE5\uFF0C2023\u5E74\u8425\u6536342\u4EBF\u6B27\u5143\u3002\u5728CEO\u8BA9-\u5E15\u65AF\u5361\u5C14\u00B7\u7279\u91CC\u79D1\u7684\u9886\u5BFC\u4E0B\uFF0C\u65BD\u8010\u5FB7\u6210\u4E3AESG\u6302\u94A9\u9AD8\u7BA1\u85AA\u916C\u7684\u5168\u7403\u9886\u5BFC\u8005\u3002" },
+          insight: { en: "Schneider was ranked #1 on Corporate Knights' Global 100 Most Sustainable Corporations list in 2021, and has consistently been in the top 5 since 2018. This was not accidental \u2014 it was directly tied to how they measured and rewarded ESG performance.", zh: "\u65BD\u8010\u5FB7\u57282021\u5E74\u88AB\u4F01\u4E1A\u9A91\u58EB\u8BC4\u4E3A\u5168\u7403100\u5BB6\u6700\u53EF\u6301\u7EED\u516C\u53F8\u7B2C1\u540D\uFF0C\u81EA2018\u5E74\u4EE5\u6765\u4E00\u76F4\u4F4D\u5C45\u524D5\u3002\u8FD9\u4E0D\u662F\u5076\u7136\u7684\u2014\u2014\u5B83\u4E0E\u4ED6\u4EEC\u5982\u4F55\u8861\u91CF\u548C\u5956\u52B1ESG\u8868\u73B0\u76F4\u63A5\u76F8\u5173\u3002" },
+          imageUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663381269942/VUscSpHxhf3GAtdePckk5k/schneider-esg_333353b0.jpg",
+          imageCaption: { en: "Schneider Electric headquarters", zh: "\u65BD\u8010\u5FB7\u7535\u6C14\u603B\u90E8" },
+        },
+      },
+      {
+        type: "reveal-item",
+        reveal: {
+          company: "The Schneider Sustainability Impact (SSI)",
+          what: { en: "In 2018, Schneider created its proprietary Schneider Sustainability Impact (SSI) index \u2014 a composite of 21 ESG indicators across climate, resources, trust, equal opportunity, and local impact. Each indicator had a specific, measurable 3-year target. The SSI score (0-10) was publicly reported quarterly.", zh: "2018\u5E74\uFF0C\u65BD\u8010\u5FB7\u521B\u5EFA\u4E86\u5176\u4E13\u6709\u7684\u65BD\u8010\u5FB7\u53EF\u6301\u7EED\u6027\u5F71\u54CD\uFF08SSI\uFF09\u6307\u6570\u2014\u2014\u7531\u6C14\u5019\u3001\u8D44\u6E90\u3001\u4FE1\u4EFB\u3001\u5E73\u7B49\u673A\u4F1A\u548C\u5F53\u5730\u5F71\u54CD5\u4E2A\u7C7B\u522B\u768421\u4E2AESG\u6307\u6807\u7EC4\u6210\u3002\u6BCF\u4E2A\u6307\u6807\u90FD\u6709\u5177\u4F53\u3001\u53EF\u8861\u91CF\u76843\u5E74\u76EE\u6807\u3002SSI\u5F97\u5206\uFF080-10\uFF09\u6BCF\u5B63\u5EA6\u516C\u5F00\u62A5\u544A\u3002" },
+          insight: { en: "The SSI was not just a measurement tool \u2014 it was a management tool. By making 21 indicators visible and tying them to executive pay, Schneider ensured that sustainability was embedded in daily operations, not just annual reports.", zh: "SSI\u4E0D\u4EC5\u4EC5\u662F\u4E00\u4E2A\u8861\u91CF\u5DE5\u5177\u2014\u2014\u5B83\u662F\u4E00\u4E2A\u7BA1\u7406\u5DE5\u5177\u3002\u901A\u8FC7\u4F7F21\u4E2A\u6307\u6807\u53EF\u89C1\u5E76\u5C06\u5176\u4E0E\u9AD8\u7BA1\u85AA\u916C\u6302\u94A9\uFF0C\u65BD\u8010\u5FB7\u786E\u4FDD\u53EF\u6301\u7EED\u6027\u5D4C\u5165\u65E5\u5E38\u8FD0\u8425\uFF0C\u800C\u4E0D\u4EC5\u4EC5\u662F\u5E74\u5EA6\u62A5\u544A\u3002" },
+          imageUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663381269942/VUscSpHxhf3GAtdePckk5k/schneider-sustainability-impact_7baa5262.png",
+          imageCaption: { en: "Schneider Sustainability Impact (SSI) dashboard", zh: "\u65BD\u8010\u5FB7\u53EF\u6301\u7EED\u6027\u5F71\u54CDSSI\u4EEA\u8868\u677F" },
+        },
+      },
+      {
+        type: "reveal-item",
+        reveal: {
+          company: "The Hybrid Compensation Design",
+          what: { en: "Schneider chose Option C: a hybrid approach. CEO short-term incentive (STI) was tied 50% to financial targets (organic revenue growth, adjusted EBITA margin) and 50% to ESG targets. The ESG half was split: internal SSI score plus external validation from MSCI and Sustainalytics ratings.", zh: "\u65BD\u8010\u5FB7\u9009\u62E9\u4E86\u9009\u9879C\uFF1A\u6DF7\u5408\u65B9\u6CD5\u3002CEO\u77ED\u671F\u6FC0\u52B150%\u4E0E\u8D22\u52A1\u76EE\u6807\u6302\u94A9\uFF08\u6709\u673A\u6536\u5165\u589E\u957F\u3001\u8C03\u6574\u540EEBITA\u5229\u6DA6\u7387\uFF09\uFF0C50%\u4E0EESG\u76EE\u6807\u6302\u94A9\u3002ESG\u90E8\u5206\u5206\u4E3A\uFF1A\u5185\u90E8SSI\u5F97\u5206\u52A0\u4E0AMSCI\u548CSustainalytics\u8BC4\u7EA7\u7684\u5916\u90E8\u9A8C\u8BC1\u3002" },
+          insight: { en: "The long-term incentive plan (LTIP) went even further: 20% of the 3-year LTIP was tied to the SSI score, 20% to external ESG ratings, and 60% to financial metrics (TSR and free cash flow). This created a dual-horizon system where ESG mattered in both the annual bonus and the multi-year equity plan.", zh: "\u957F\u671F\u6FC0\u52B1\u8BA1\u5212\uFF08LTIP\uFF09\u66F4\u8FDB\u4E00\u6B65\uFF1A3\u5E74LTIP\u768420%\u4E0ESSI\u5F97\u5206\u6302\u94A9\uFF0C20%\u4E0E\u5916\u90E8ESG\u8BC4\u7EA7\u6302\u94A9\uFF0C60%\u4E0E\u8D22\u52A1\u6307\u6807\uFF08TSR\u548C\u81EA\u7531\u73B0\u91D1\u6D41\uFF09\u6302\u94A9\u3002\u8FD9\u521B\u5EFA\u4E86\u4E00\u4E2A\u53CC\u65F6\u95F4\u8303\u56F4\u7CFB\u7EDF\uFF0CESG\u5728\u5E74\u5EA6\u5956\u91D1\u548C\u591A\u5E74\u80A1\u6743\u8BA1\u5212\u4E2D\u90FD\u5F88\u91CD\u8981\u3002" },
+          imageUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663381269942/VUscSpHxhf3GAtdePckk5k/tricoire-ceo_2b0ba8b3.jpg",
+          imageCaption: { en: "Jean-Pascal Tricoire, CEO of Schneider Electric (2006-2023)", zh: "\u8BA9-\u5E15\u65AF\u5361\u5C14\u00B7\u7279\u91CC\u79D1\uFF0C\u65BD\u8010\u5FB7\u7535\u6C14CEO\uFF082006-2023\uFF09" },
+        },
+      },
+      {
+        type: "reveal-item",
+        reveal: {
+          company: "Key Lesson",
+          what: { en: "The hybrid approach succeeded because Schneider invested heavily in making the internal index credible: quarterly public reporting, third-party auditing of SSI data, and a dedicated Chief Sustainability Officer reporting directly to the CEO. The external ratings served as a check on internal optimism.", zh: "\u6DF7\u5408\u65B9\u6CD5\u6210\u529F\u662F\u56E0\u4E3A\u65BD\u8010\u5FB7\u5927\u529B\u6295\u8D44\u4F7F\u5185\u90E8\u6307\u6570\u5177\u6709\u53EF\u4FE1\u5EA6\uFF1A\u5B63\u5EA6\u516C\u5F00\u62A5\u544A\u3001SSI\u6570\u636E\u7684\u7B2C\u4E09\u65B9\u5BA1\u8BA1\uFF0C\u4EE5\u53CA\u76F4\u63A5\u5411CEO\u6C47\u62A5\u7684\u4E13\u804C\u9996\u5E2D\u53EF\u6301\u7EED\u6027\u5B98\u3002\u5916\u90E8\u8BC4\u7EA7\u4F5C\u4E3A\u5BF9\u5185\u90E8\u4E50\u89C2\u4E3B\u4E49\u7684\u68C0\u67E5\u3002" },
+          insight: { en: "Contrast with Bamboo Logistics: a smaller company that tried an internal-only approach but lacked the resources for credible measurement, leading to gaming and skepticism. The lesson is that the right metric depends on organizational maturity \u2014 not just good intentions.", zh: "\u4E0E\u7AF9\u5B50\u7269\u6D41\u5BF9\u6BD4\uFF1A\u4E00\u5BB6\u8F83\u5C0F\u7684\u516C\u53F8\u5C1D\u8BD5\u4E86\u7EAF\u5185\u90E8\u65B9\u6CD5\uFF0C\u4F46\u7F3A\u4E4F\u53EF\u4FE1\u8861\u91CF\u7684\u8D44\u6E90\uFF0C\u5BFC\u81F4\u64CD\u7EB5\u548C\u6000\u7591\u3002\u6559\u8BAD\u662F\uFF0C\u6B63\u786E\u7684\u6307\u6807\u53D6\u51B3\u4E8E\u7EC4\u7EC7\u6210\u719F\u5EA6\u2014\u2014\u800C\u4E0D\u4EC5\u4EC5\u662F\u597D\u610F\u56FE\u3002" },
         },
       },
     ],
@@ -356,29 +420,45 @@ const dp3Slides: Slide[] = [
     decisionPoint: 3,
     type: "reveal",
     steps: [
-      { type: "heading", text: { en: "What Really Happened", zh: "\u5B9E\u9645\u53D1\u751F\u7684\u60C5\u51B5" } },
+      { type: "heading", text: { en: "What Really Happened: Three Companies, Three Choices", zh: "\u5B9E\u9645\u53D1\u751F\u7684\u60C5\u51B5\uFF1A\u4E09\u5BB6\u516C\u53F8\uFF0C\u4E09\u79CD\u9009\u62E9" } },
       {
         type: "reveal-item",
         reveal: {
-          company: "Bamboo Logistics",
-          what: { en: "Chose Option C: 20% ESG weighting with Board discretion to adjust for extraordinary circumstances.", zh: "\u9009\u62E9\u9009\u9879C\uFF1A20% ESG\u6743\u91CD\uFF0C\u8463\u4E8B\u4F1A\u53EF\u56E0\u7279\u6B8A\u60C5\u51B5\u8FDB\u884C\u8C03\u6574\u3002" },
-          insight: { en: "The Board's discretion was used exactly once: to override ESG penalties when a major client demanded it. ESG became symbolic, not real.", zh: "\u8463\u4E8B\u4F1A\u7684\u88C1\u91CF\u6743\u53EA\u7528\u8FC7\u4E00\u6B21\uFF1A\u5F53\u5927\u5BA2\u6237\u8981\u6C42\u65F6\u8986\u76D6ESG\u5904\u7F5A\u3002ESG\u53D8\u6210\u4E86\u8C61\u5F81\u6027\u7684\uFF0C\u800C\u975E\u771F\u5B9E\u7684\u3002" },
+          company: "Bamboo Logistics (Hong Kong SME)",
+          what: { en: "Bamboo Logistics is a Hong Kong-based SME in the logistics sector. Founded in the early 2000s, it grew rapidly by serving multinational clients who increasingly demanded ESG compliance from their supply chain partners. The company chose Option C: 20% ESG weighting with Board discretion.", zh: "\u7AF9\u5B50\u7269\u6D41\u662F\u4E00\u5BB6\u9999\u6E2F\u7269\u6D41\u884C\u4E1A\u7684\u4E2D\u5C0F\u4F01\u4E1A\u30022000\u5E74\u4EE3\u521D\u6210\u7ACB\uFF0C\u901A\u8FC7\u670D\u52A1\u8D8A\u6765\u8D8A\u8981\u6C42\u4F9B\u5E94\u94FE\u5408\u4F5C\u4F19\u4F34ESG\u5408\u89C4\u7684\u8DE8\u56FD\u5BA2\u6237\u800C\u5FEB\u901F\u589E\u957F\u3002\u516C\u53F8\u9009\u62E9\u4E86\u9009\u9879C\uFF1A20% ESG\u6743\u91CD\u52A0\u8463\u4E8B\u4F1A\u88C1\u91CF\u6743\u3002" },
+          insight: { en: "The Board's discretion clause was used exactly once: to waive ESG penalties when a major multinational client threatened to leave unless delivery costs were cut \u2014 which required suspending green fleet upgrades. ESG became symbolic. The lesson: discretion without guardrails becomes a loophole.", zh: "\u8463\u4E8B\u4F1A\u7684\u88C1\u91CF\u6743\u6761\u6B3E\u53EA\u7528\u8FC7\u4E00\u6B21\uFF1A\u5F53\u4E00\u5BB6\u5927\u578B\u8DE8\u56FD\u5BA2\u6237\u5A01\u80C1\u79BB\u5F00\uFF0C\u9664\u975E\u524A\u51CF\u4EA4\u4ED8\u6210\u672C\u2014\u2014\u8FD9\u9700\u8981\u6682\u505C\u7EFF\u8272\u8F66\u961F\u5347\u7EA7\u3002ESG\u53D8\u6210\u4E86\u8C61\u5F81\u6027\u7684\u3002\u6559\u8BAD\uFF1A\u6CA1\u6709\u62A4\u680F\u7684\u88C1\u91CF\u6743\u4F1A\u53D8\u6210\u6F0F\u6D1E\u3002" },
+          imageUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663381269942/VUscSpHxhf3GAtdePckk5k/green-logistics_ad560802.png",
+          imageCaption: { en: "Green logistics fleet transition", zh: "\u7EFF\u8272\u7269\u6D41\u8F66\u961F\u8F6C\u578B" },
         },
       },
       {
         type: "reveal-item",
         reveal: {
-          company: "Barrick Gold",
-          what: { en: "Initially chose Option A (financial focus), then shifted to Option B after a fatal accident at a merged mine.", zh: "\u6700\u521D\u9009\u62E9\u9009\u9879A\uFF08\u8D22\u52A1\u91CD\u70B9\uFF09\uFF0C\u5728\u5E76\u8D2D\u77FF\u5C71\u53D1\u751F\u81F4\u547D\u4E8B\u6545\u540E\u8F6C\u5411\u9009\u9879B\u3002" },
-          insight: { en: "The fatality forced a reckoning. Ignoring safety in compensation was indefensible. ESG became non-negotiable.", zh: "\u81F4\u547D\u4E8B\u6545\u8FEB\u4F7F\u516C\u53F8\u53CD\u601D\u3002\u5728\u85AA\u916C\u4E2D\u5FFD\u89C6\u5B89\u5168\u662F\u4E0D\u53EF\u8FA9\u62A4\u7684\u3002ESG\u53D8\u6210\u4E86\u4E0D\u53EF\u534F\u5546\u7684\u3002" },
+          company: "Barrick Gold (Post-Merger, 2019)",
+          what: { en: "Barrick Gold, after its $18.3 billion merger with Randgold in January 2019, initially kept ESG as a minor component (Option A). But after a fatal mining accident, CEO Mark Bristow pushed for a radical overhaul: 50/50 financial-ESG split with a safety knock-out clause (effectively Option B).", zh: "\u5DF4\u91CC\u514B\u9EC4\u91D12019\u5E741\u6708\u4E0E\u5170\u5FB7\u9EC4\u91D1183\u4EBF\u7F8E\u5143\u5408\u5E76\u540E\uFF0C\u6700\u521D\u5C06ESG\u4F5C\u4E3A\u6B21\u8981\u7EC4\u4EF6\uFF08\u9009\u9879A\uFF09\u3002\u4F46\u5728\u4E00\u6B21\u81F4\u547D\u77FF\u5C71\u4E8B\u6545\u540E\uFF0CCEO\u9A6C\u514B\u00B7\u5E03\u91CC\u65AF\u6258\u63A8\u52A8\u4E86\u5F7B\u5E95\u6539\u9769\uFF1A50/50\u8D22\u52A1-ESG\u5206\u5272\u52A0\u5B89\u5168\u4E00\u7968\u5426\u51B3\u6761\u6B3E\uFF08\u5B9E\u9645\u4E0A\u662F\u9009\u9879B\uFF09\u3002" },
+          insight: { en: "The shift was dramatic: from treating ESG as a 10% afterthought to making it 50% of compensation. The catalyst was not strategy \u2014 it was tragedy. Sometimes it takes a crisis to break through institutional inertia.", zh: "\u8F6C\u53D8\u662F\u5267\u70C8\u7684\uFF1A\u4ECESG\u4F5C\u4E3A10%\u7684\u4E8B\u540E\u8003\u8651\u5230\u4F7F\u5176\u5360\u85AA\u916C\u768450%\u3002\u50AC\u5316\u5242\u4E0D\u662F\u6218\u7565\u2014\u2014\u800C\u662F\u60B2\u5267\u3002\u6709\u65F6\u9700\u8981\u4E00\u573A\u5371\u673A\u624D\u80FD\u7A81\u7834\u5236\u5EA6\u60F0\u6027\u3002" },
+          imageUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663381269942/VUscSpHxhf3GAtdePckk5k/mark-bristow-ceo_6839e87b.jpg",
+          imageCaption: { en: "Mark Bristow, CEO of Barrick Gold", zh: "\u9A6C\u514B\u00B7\u5E03\u91CC\u65AF\u6258\uFF0C\u5DF4\u91CC\u514B\u9EC4\u91D1CEO" },
         },
       },
       {
         type: "reveal-item",
         reveal: {
-          company: "Schneider Electric",
-          what: { en: "Chose Option B: 50/50 ESG-financial split, with no Board override clause. Strict accountability.", zh: "\u9009\u62E9\u9009\u9879B\uFF1A50/50 ESG-\u8D22\u52A1\u5206\u5272\uFF0C\u65E0\u8463\u4E8B\u4F1A\u8986\u76D6\u6761\u6B3E\u3002\u4E25\u683C\u95EE\u8D23\u3002" },
-          insight: { en: "The strict approach signaled genuine commitment. Investors responded. ESG metrics actually drove behavior change. But it required CEO buy-in and Board courage.", zh: "\u4E25\u683C\u7684\u65B9\u6CD5\u8868\u660E\u771F\u6B63\u7684\u627F\u8BFA\u3002\u6295\u8D44\u8005\u505A\u51FA\u4E86\u56DE\u5E94\u3002ESG\u6307\u6807\u5B9E\u9645\u4E0A\u63A8\u52A8\u4E86\u884C\u4E3A\u6539\u53D8\u3002\u4F46\u8FD9\u9700\u8981CEO\u7684\u652F\u6301\u548C\u8463\u4E8B\u4F1A\u7684\u52C7\u6C14\u3002" },
+          company: "Schneider Electric (Industry Leader)",
+          what: { en: "Schneider Electric chose the most aggressive approach (Option B): a 50/50 ESG-financial split in the CEO's short-term incentive, with NO Board override clause. CEO Jean-Pascal Tricoire's bonus was strictly formula-driven. If ESG targets were missed, the bonus was reduced \u2014 period.", zh: "\u65BD\u8010\u5FB7\u7535\u6C14\u9009\u62E9\u4E86\u6700\u6FC0\u8FDB\u7684\u65B9\u6CD5\uFF08\u9009\u9879B\uFF09\uFF1ACEO\u77ED\u671F\u6FC0\u52B1\u4E2D50/50 ESG-\u8D22\u52A1\u5206\u5272\uFF0C\u6CA1\u6709\u8463\u4E8B\u4F1A\u8986\u76D6\u6761\u6B3E\u3002CEO\u8BA9-\u5E15\u65AF\u5361\u5C14\u00B7\u7279\u91CC\u79D1\u7684\u5956\u91D1\u4E25\u683C\u6309\u516C\u5F0F\u8BA1\u7B97\u3002\u5982\u679CESG\u76EE\u6807\u672A\u8FBE\u5230\uFF0C\u5956\u91D1\u5C31\u51CF\u5C11\u2014\u2014\u5C31\u8FD9\u4E48\u7B80\u5355\u3002" },
+          insight: { en: "The result: Schneider's stock price outperformed the CAC 40 index by 180% over Tricoire's tenure (2006-2023). The strict ESG-pay link attracted ESG-focused institutional investors and created a virtuous cycle. The lesson: when ESG is real (not discretionary), it drives both behavior change and shareholder value.", zh: "\u7ED3\u679C\uFF1A\u5728\u7279\u91CC\u79D1\u4EFB\u671F\u5185\uFF082006-2023\uFF09\uFF0C\u65BD\u8010\u5FB7\u80A1\u4EF7\u8DD1\u8D62CAC 40\u6307\u6570180%\u3002\u4E25\u683C\u7684ESG-\u85AA\u916C\u6302\u94A9\u5438\u5F15\u4E86\u5173\u6CE8ESG\u7684\u673A\u6784\u6295\u8D44\u8005\uFF0C\u521B\u9020\u4E86\u826F\u6027\u5FAA\u73AF\u3002\u6559\u8BAD\uFF1A\u5F53ESG\u662F\u771F\u5B9E\u7684\uFF08\u800C\u975E\u81EA\u7531\u88C1\u91CF\u7684\uFF09\uFF0C\u5B83\u65E2\u63A8\u52A8\u884C\u4E3A\u6539\u53D8\u53C8\u63A8\u52A8\u80A1\u4E1C\u4EF7\u503C\u3002" },
+          imageUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663381269942/VUscSpHxhf3GAtdePckk5k/schneider-esg_333353b0.jpg",
+          imageCaption: { en: "Schneider Electric: ESG leadership", zh: "\u65BD\u8010\u5FB7\u7535\u6C14\uFF1AESG\u9886\u5BFC\u529B" },
+        },
+      },
+      {
+        type: "reveal-item",
+        reveal: {
+          company: "The Broader Context",
+          what: { en: "The three companies represent a spectrum: Bamboo (discretion-based, symbolic ESG), Barrick (crisis-driven transformation), and Schneider (proactive, systematic ESG integration). The key variable was not the percentage \u2014 it was whether the Board was willing to let ESG have real consequences.", zh: "\u4E09\u5BB6\u516C\u53F8\u4EE3\u8868\u4E86\u4E00\u4E2A\u5149\u8C31\uFF1A\u7AF9\u5B50\u7269\u6D41\uFF08\u57FA\u4E8E\u88C1\u91CF\u6743\u7684\u8C61\u5F81\u6027ESG\uFF09\u3001\u5DF4\u91CC\u514B\u9EC4\u91D1\uFF08\u5371\u673A\u9A71\u52A8\u7684\u8F6C\u578B\uFF09\u548C\u65BD\u8010\u5FB7\u7535\u6C14\uFF08\u4E3B\u52A8\u3001\u7CFB\u7EDF\u7684ESG\u6574\u5408\uFF09\u3002\u5173\u952E\u53D8\u91CF\u4E0D\u662F\u767E\u5206\u6BD4\u2014\u2014\u800C\u662F\u8463\u4E8B\u4F1A\u662F\u5426\u613F\u610F\u8BA9ESG\u4EA7\u751F\u771F\u5B9E\u7684\u540E\u679C\u3002" },
+          insight: { en: "Engine No. 1's successful proxy fight against ExxonMobil in May 2021 \u2014 winning 3 board seats with just 0.02% ownership \u2014 showed that ESG accountability is no longer optional. Investors now demand that ESG metrics have teeth, not just presence.", zh: "Engine No. 1\u57282021\u5E745\u6708\u5BF9\u57C3\u514B\u68EE\u7F8E\u5B5A\u7684\u6210\u529F\u4EE3\u7406\u6218\u2014\u2014\u4EC5\u62E50.02%\u7684\u80A1\u6743\u5C31\u8D62\u5F97\u4E863\u4E2A\u8463\u4E8B\u4F1A\u5E2D\u4F4D\u2014\u2014\u8868\u660EESG\u95EE\u8D23\u4E0D\u518D\u662F\u53EF\u9009\u7684\u3002\u6295\u8D44\u8005\u73B0\u5728\u8981\u6C42ESG\u6307\u6807\u6709\u5B9E\u9645\u7EA6\u675F\u529B\uFF0C\u800C\u4E0D\u4EC5\u4EC5\u662F\u5B58\u5728\u3002" },
+          imageUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663381269942/VUscSpHxhf3GAtdePckk5k/engine-no1-exxon_045235b3.png",
+          imageCaption: { en: "Engine No. 1 vs. ExxonMobil proxy fight, 2021", zh: "Engine No. 1\u5BF9\u57C3\u514B\u68EE\u7F8E\u5B5A\u4EE3\u7406\u6218\uFF0C2021\u5E74" },
         },
       },
     ],
@@ -480,9 +560,39 @@ const dp4Slides: Slide[] = [
       {
         type: "reveal-item",
         reveal: {
-          company: "Schneider Electric (COVID-19 crisis, 2020)",
-          what: { en: "Chose Option B: Waived financial targets, kept ESG targets. CEO earned partial bonus based on ESG performance alone.", zh: "\u9009\u62E9\u9009\u9879B\uFF1A\u8C41\u514D\u8D22\u52A1\u76EE\u6807\uFF0C\u4FDD\u7559ESG\u76EE\u6807\u3002CEO\u4EC5\u57FA\u4E8EESG\u8868\u73B0\u83B7\u5F97\u90E8\u5206\u5956\u91D1\u3002" },
-          insight: { en: "The decision sent a powerful signal: ESG is not just window dressing; it's real. Even in crisis, the company prioritized it. Employees and investors responded positively.", zh: "\u8FD9\u4E2A\u51B3\u5B9A\u53D1\u51FA\u4E86\u5F3A\u6709\u529B\u7684\u4FE1\u53F7\uFF1AESG\u4E0D\u4EC5\u4EC5\u662F\u88C5\u9970\uFF1B\u5B83\u662F\u771F\u5B9E\u7684\u3002\u5373\u4F7F\u5728\u5371\u673A\u4E2D\uFF0C\u516C\u53F8\u4E5F\u4F18\u5148\u8003\u8651\u5B83\u3002\u5458\u5DE5\u548C\u6295\u8D44\u8005\u505A\u51FA\u4E86\u79EF\u6781\u56DE\u5E94\u3002" },
+          company: "Schneider Electric \u2014 COVID-19 Crisis, 2020",
+          what: { en: "The real crisis was COVID-19. In Q1 2020, Schneider Electric's revenue dropped 10.2% year-over-year. Factories in China shut down in February, European operations followed in March. Supply chains collapsed globally. The company's financial targets for 2020 became unachievable overnight.", zh: "\u771F\u5B9E\u7684\u5371\u673A\u662F\u65B0\u51A0\u75AB\u60C5\u30022020\u5E74\u7B2C\u4E00\u5B63\u5EA6\uFF0C\u65BD\u8010\u5FB7\u7535\u6C14\u7684\u6536\u5165\u540C\u6BD4\u4E0B\u964D10.2%\u30022\u6708\u4E2D\u56FD\u5DE5\u5382\u5173\u95ED\uFF0C3\u6708\u6B27\u6D32\u8FD0\u8425\u7D27\u968F\u5176\u540E\u3002\u5168\u7403\u4F9B\u5E94\u94FE\u5D29\u6E83\u3002\u516C\u53F82020\u5E74\u7684\u8D22\u52A1\u76EE\u6807\u4E00\u591C\u4E4B\u95F4\u53D8\u5F97\u65E0\u6CD5\u5B9E\u73B0\u3002" },
+          insight: { en: "But ESG performance told a different story. Schneider's SSI score was on track: carbon emissions were down (partly due to reduced operations), safety protocols were strong, and the company had rapidly deployed remote work for 85,000+ employees. The CEO had done everything right on ESG.", zh: "\u4F46ESG\u8868\u73B0\u544A\u8BC9\u4E86\u4E00\u4E2A\u4E0D\u540C\u7684\u6545\u4E8B\u3002\u65BD\u8010\u5FB7\u7684SSI\u5F97\u5206\u8FDB\u5C55\u987A\u5229\uFF1A\u78B3\u6392\u653E\u4E0B\u964D\uFF08\u90E8\u5206\u7531\u4E8E\u8FD0\u8425\u51CF\u5C11\uFF09\uFF0C\u5B89\u5168\u534F\u8BAE\u5F3A\u52B2\uFF0C\u516C\u53F8\u5DF2\u5FEB\u901F\u4E3A85,000+\u540D\u5458\u5DE5\u90E8\u7F72\u4E86\u8FDC\u7A0B\u5DE5\u4F5C\u3002CEO\u5728ESG\u65B9\u9762\u505A\u5F97\u4E00\u5207\u6B63\u786E\u3002" },
+          imageUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663381269942/VUscSpHxhf3GAtdePckk5k/covid-market-crash_11780889.jpg",
+          imageCaption: { en: "Global markets crash in March 2020 due to COVID-19", zh: "2020\u5E743\u6708\u56E0\u65B0\u51A0\u75AB\u60C5\u5168\u7403\u5E02\u573A\u5D29\u76D8" },
+        },
+      },
+      {
+        type: "reveal-item",
+        reveal: {
+          company: "The Board's Decision",
+          what: { en: "The Schneider Board chose Option B: they waived the financial targets for 2020 but kept the ESG targets fully in force. CEO Tricoire's short-term incentive was calculated based on ESG performance alone. He earned a reduced bonus \u2014 but not zero.", zh: "\u65BD\u8010\u5FB7\u8463\u4E8B\u4F1A\u9009\u62E9\u4E86\u9009\u9879B\uFF1A\u4ED6\u4EEC\u8C41\u514D\u4E862020\u5E74\u7684\u8D22\u52A1\u76EE\u6807\uFF0C\u4F46\u4FDD\u7559\u4E86ESG\u76EE\u6807\u5168\u90E8\u6709\u6548\u3002CEO\u7279\u91CC\u79D1\u7684\u77ED\u671F\u6FC0\u52B1\u4EC5\u57FA\u4E8EESG\u8868\u73B0\u8BA1\u7B97\u3002\u4ED6\u83B7\u5F97\u4E86\u51CF\u5C11\u7684\u5956\u91D1\u2014\u2014\u4F46\u4E0D\u662F\u96F6\u3002" },
+          insight: { en: "The rationale was explicit: COVID-19 was an external shock beyond management control. Punishing the CEO for a pandemic would be unfair and counterproductive. But ESG targets were within management's control \u2014 safety, emissions, diversity \u2014 so those stayed.", zh: "\u7406\u7531\u662F\u660E\u786E\u7684\uFF1ACOVID-19\u662F\u8D85\u51FA\u7BA1\u7406\u5C42\u63A7\u5236\u7684\u5916\u90E8\u51B2\u51FB\u3002\u56E0\u75AB\u60C5\u60E9\u7F5ACEO\u662F\u4E0D\u516C\u5E73\u548C\u9002\u5F97\u5176\u53CD\u7684\u3002\u4F46ESG\u76EE\u6807\u5728\u7BA1\u7406\u5C42\u63A7\u5236\u8303\u56F4\u5185\u2014\u2014\u5B89\u5168\u3001\u6392\u653E\u3001\u591A\u5143\u5316\u2014\u2014\u6240\u4EE5\u4FDD\u7559\u4E86\u3002" },
+          imageUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663381269942/VUscSpHxhf3GAtdePckk5k/tricoire-ceo_2b0ba8b3.jpg",
+          imageCaption: { en: "Jean-Pascal Tricoire, CEO of Schneider Electric", zh: "\u8BA9-\u5E15\u65AF\u5361\u5C14\u00B7\u7279\u91CC\u79D1\uFF0C\u65BD\u8010\u5FB7\u7535\u6C14CEO" },
+        },
+      },
+      {
+        type: "reveal-item",
+        reveal: {
+          company: "The Outcome and Market Response",
+          what: { en: "Schneider's 2020 SSI score reached 7.47/10, exceeding the 6/10 target. The company's stock recovered to pre-COVID levels by August 2020 \u2014 faster than most industrial peers. ISS and Glass Lewis both recommended voting FOR the 2020 compensation plan. Shareholder approval was 89.7%.", zh: "\u65BD\u8010\u5FB72020\u5E74SSI\u5F97\u5206\u8FBE\u52307.47/10\uFF0C\u8D85\u8FC76/10\u7684\u76EE\u6807\u3002\u516C\u53F8\u80A1\u4EF7\u52302020\u5E748\u6708\u6062\u590D\u5230\u75AB\u60C5\u524D\u6C34\u5E73\u2014\u2014\u6BD4\u5927\u591A\u6570\u5DE5\u4E1A\u540C\u884C\u66F4\u5FEB\u3002ISS\u548CGlass Lewis\u90FD\u5EFA\u8BAE\u6295\u7968\u8D5E\u62102020\u5E74\u85AA\u916C\u8BA1\u5212\u3002\u80A1\u4E1C\u6279\u51C6\u7387\u4E3A89.7%\u3002" },
+          insight: { en: "The crisis became a proof point. By keeping ESG targets during a pandemic, Schneider demonstrated that its sustainability commitment was genuine \u2014 not just a fair-weather policy. This built long-term credibility with ESG-focused investors.", zh: "\u5371\u673A\u6210\u4E3A\u4E86\u8BC1\u660E\u3002\u901A\u8FC7\u5728\u75AB\u60C5\u671F\u95F4\u4FDD\u7559ESG\u76EE\u6807\uFF0C\u65BD\u8010\u5FB7\u8BC1\u660E\u4E86\u5176\u53EF\u6301\u7EED\u6027\u627F\u8BFA\u662F\u771F\u5B9E\u7684\u2014\u2014\u800C\u4E0D\u4EC5\u4EC5\u662F\u987A\u5883\u653F\u7B56\u3002\u8FD9\u4E0E\u5173\u6CE8ESG\u7684\u6295\u8D44\u8005\u5EFA\u7ACB\u4E86\u957F\u671F\u4FE1\u8A89\u3002" },
+        },
+      },
+      {
+        type: "reveal-item",
+        reveal: {
+          company: "Contrast: Danone's Cautionary Tale",
+          what: { en: "Compare with Danone: CEO Emmanuel Faber was a vocal ESG champion who made Danone the first listed 'Entreprise a Mission' in France (2020). But when COVID hit and financial performance suffered, activist investors Bluebell Capital and Artisan Partners demanded his removal. Faber was fired in March 2021.", zh: "\u4E0E\u8FBE\u80FD\u5BF9\u6BD4\uFF1ACEO\u57C3\u9A6C\u7EBD\u57C3\u5C14\u00B7\u6CD5\u4F2F\u662FESG\u7684\u79EF\u6781\u5021\u5BFC\u8005\uFF0C\u4F7F\u8FBE\u80FD\u6210\u4E3A\u6CD5\u56FD\u7B2C\u4E00\u5BB6\u4E0A\u5E02\u7684'\u4F7F\u547D\u4F01\u4E1A'\uFF082020\u5E74\uFF09\u3002\u4F46\u5F53\u65B0\u51A0\u75AB\u60C5\u6765\u88AD\u3001\u8D22\u52A1\u8868\u73B0\u53D7\u635F\u65F6\uFF0C\u6FC0\u8FDB\u6295\u8D44\u8005Bluebell Capital\u548CArtisan Partners\u8981\u6C42\u5C06\u5176\u514D\u804C\u3002\u6CD5\u4F2F\u4E8E2021\u5E743\u6708\u88AB\u89E3\u96C7\u3002" },
+          insight: { en: "The Danone case shows the risk of Option B: if ESG commitment is not backed by financial resilience, the CEO becomes vulnerable. Schneider survived because it had both ESG credibility AND a strong recovery plan. The lesson: ESG-linked pay only works when the company can deliver on both dimensions.", zh: "\u8FBE\u80FD\u6848\u4F8B\u5C55\u793A\u4E86\u9009\u9879B\u7684\u98CE\u9669\uFF1A\u5982\u679CESG\u627F\u8BFA\u6CA1\u6709\u8D22\u52A1\u97E7\u6027\u652F\u6491\uFF0CCEO\u5C31\u4F1A\u53D8\u5F97\u8106\u5F31\u3002\u65BD\u8010\u5FB7\u5B58\u6D3B\u4E0B\u6765\u662F\u56E0\u4E3A\u5B83\u65E2\u6709ESG\u53EF\u4FE1\u5EA6\u53C8\u6709\u5F3A\u5927\u7684\u590D\u82CF\u8BA1\u5212\u3002\u6559\u8BAD\uFF1AESG\u6302\u94A9\u85AA\u916C\u53EA\u6709\u5728\u516C\u53F8\u80FD\u591F\u5728\u4E24\u4E2A\u7EF4\u5EA6\u4E0A\u90FD\u4EA4\u4ED8\u65F6\u624D\u6709\u6548\u3002" },
+          imageUrl: "https://d2xsxph8kpxj0f.cloudfront.net/310519663381269942/VUscSpHxhf3GAtdePckk5k/danone-faber_183d54ba.jpg",
+          imageCaption: { en: "Emmanuel Faber, former CEO of Danone (fired March 2021)", zh: "\u57C3\u9A6C\u7EBD\u57C3\u5C14\u00B7\u6CD5\u4F2F\uFF0C\u8FBE\u80FD\u524DCEO\uFF082021\u5E743\u6708\u88AB\u89E3\u96C7\uFF09" },
         },
       },
     ],
