@@ -45,3 +45,9 @@
 - [x] Update tests for multi-round voting architecture (21 tests passing)
 - [x] Progressive click-to-reveal animation on all slides (each click reveals next content block)
 - [ ] Deploy to production
+
+## User Requested Changes (Round 2)
+- [x] Reorder decision points: 4-2-1-3 (Safety first, then Metrics, then Weighting, then Crisis)
+- [x] Simplify options slides: concise core descriptions only, no pros/cons overlap
+- [x] Rename company to Atlas Industries with concise abstract background
+- [ ] Deploy to production

@@ -282,7 +282,7 @@ function StudentHeader({
     <header className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
       <div>
         <h1 className="text-base font-bold text-slate-900">
-          {lang === "en" ? "Aegis Global Materials" : "盾牌全球材料集团"}
+          {lang === "en" ? "Atlas Industries" : "阿特拉斯工业集团"}
         </h1>
         <p className="text-xs text-slate-500">{lang === "en" ? "ESG Compensation Case" : "ESG薪酬案例"}</p>
       </div>

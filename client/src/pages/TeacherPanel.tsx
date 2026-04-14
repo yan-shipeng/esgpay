@@ -445,12 +445,7 @@ function SlideRenderer({
                     <p className="text-lg text-slate-300 mb-4">
                       {step.option.description[lang]}
                     </p>
-                    <p className="text-sm text-slate-400 italic mb-2">
-                      <strong>{lang === "en" ? "Faction:" : "支持方："}</strong> {step.option.faction[lang]}
-                    </p>
-                    <p className="text-sm text-amber-300">
-                      <strong>{lang === "en" ? "Hidden Trap:" : "隐藏陷阱："}</strong> {step.option.trap[lang]}
-                    </p>
+
                   </div>
                 </div>
               </CardContent>
