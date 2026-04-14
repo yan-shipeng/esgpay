@@ -61,3 +61,11 @@
 - [x] Enrich DP4 reveal slide (Crisis/Shocks - Schneider Electric) with full narrative and images
 - [x] Maintain progressive reveal format and bilingual support for all reveal slides
 - [x] Deploy updated version to production (Public visibility: esgpaycase-vuscsphx.manus.space)
+
+## Fact-Checking & Corrections
+- [ ] Re-read all 6 PDFs and extract verified facts for each reveal slide
+- [ ] Fix Bamboo Logistics: Singapore (not Hong Kong) and all other factual details
+- [ ] Verify all Barrick Gold / Randgold facts against source PDFs
+- [ ] Verify all Schneider Electric facts against source PDFs
+- [ ] Fix any other inaccuracies found across all 4 reveal slides
+- [ ] Deploy corrected version to production
