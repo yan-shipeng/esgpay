@@ -5,16 +5,16 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { LanguageProvider } from "./contexts/LanguageContext";
-import Home from "./pages/Home";
 import TeacherPanel from "./pages/TeacherPanel";
 import StudentView from "./pages/StudentView";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={TeacherPanel} />
       <Route path="/teacher" component={TeacherPanel} />
       <Route path="/student" component={StudentView} />
+      <Route path="/vote" component={StudentView} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

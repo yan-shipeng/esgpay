@@ -127,7 +127,7 @@ export default function TeacherPanel() {
   }, [emit, lang]);
 
   const currentSlideData = slides[currentSlide - 1];
-  const studentUrl = `${window.location.origin}/student`;
+  const studentUrl = `${window.location.origin}/vote`;
   const optionLabels = lang === "en" ? OPTION_LABELS_EN : OPTION_LABELS_ZH;
 
   const chartData = useMemo(() => [
