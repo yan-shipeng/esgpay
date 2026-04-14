@@ -63,9 +63,9 @@
 - [x] Deploy updated version to production (Public visibility: esgpaycase-vuscsphx.manus.space)
 
 ## Fact-Checking & Corrections
-- [ ] Re-read all 6 PDFs and extract verified facts for each reveal slide
-- [ ] Fix Bamboo Logistics: Singapore (not Hong Kong) and all other factual details
-- [ ] Verify all Barrick Gold / Randgold facts against source PDFs
-- [ ] Verify all Schneider Electric facts against source PDFs
-- [ ] Fix any other inaccuracies found across all 4 reveal slides
-- [ ] Deploy corrected version to production
+- [x] Re-read all 6 PDFs and extract verified facts for each reveal slide
+- [x] Fix Bamboo Logistics: Singapore (not Hong Kong), correct name Bamboo Bridge Logistics, founded 1994, 200 employees, design case (no confirmed outcome)
+- [x] Verify all Barrick Gold / Randgold facts: merger US$18.3B, Jan 2 2019, Mark Bristow CEO, 50/50 is teaching note recommendation not confirmed, LTIFR adjusted to 0 for safety metric only
+- [x] Verify all Schneider Electric facts: STI 80/20 (not 50/50), LTIP 75/25, 4 external agencies (Sustainalytics, RobecoSAM, Vigeo Eiris, Asset4), DP4 chose Option C (revised financial targets July 2020, kept ESG targets)
+- [x] Fix any other inaccuracies found across all 4 reveal slides
+- [x] Deploy corrected version to production
