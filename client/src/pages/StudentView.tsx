@@ -1,14 +1,17 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSocket } from "@/hooks/useSocket";
 import { useLanguage, labels } from "@/contexts/LanguageContext";
 import { slides } from "@shared/slideContent";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { CheckCircle2, Globe, Wifi, WifiOff } from "lucide-react";
+import { CheckCircle2, Globe, Wifi, WifiOff, Clock } from "lucide-react";
 
 const OPTION_COLORS = ["#3b82f6", "#10b981", "#f59e0b"];
+
+// Extract voting options from slide 5 (the options slide)
+const votingSlide = slides.find((s) => s.id === 5);
+const votingOptions = votingSlide?.options || [];
 
 export default function StudentView() {
   const { connected, emit, on } = useSocket();
@@ -16,7 +19,6 @@ export default function StudentView() {
 
   const [name, setName] = useState("");
   const [joined, setJoined] = useState(false);
-  const [currentSlide, setCurrentSlide] = useState(1);
   const [votingOpen, setVotingOpen] = useState(false);
   const [hasVoted, setHasVoted] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -38,7 +40,6 @@ export default function StudentView() {
       emit("student:join", { name: studentName.trim() }, (res: any) => {
         if (res?.success) {
           setJoined(true);
-          setCurrentSlide(res.currentSlide);
           setVotingOpen(res.votingOpen);
           setHasVoted(res.hasVoted || false);
           localStorage.setItem("esg-student-name", studentName.trim());
@@ -76,15 +77,13 @@ export default function StudentView() {
   useEffect(() => {
     if (!connected) return;
     const unsubs = [
-      on("session:slideChanged", (data: { slideId: number; votingOpen: boolean }) => {
-        setCurrentSlide(data.slideId);
-        setVotingOpen(data.votingOpen);
-      }),
       on("session:votingStatus", (data: { open: boolean }) => {
         setVotingOpen(data.open);
       }),
+      on("session:slideChanged", (data: { slideId: number; votingOpen: boolean }) => {
+        setVotingOpen(data.votingOpen);
+      }),
       on("session:reset", () => {
-        setCurrentSlide(1);
         setHasVoted(false);
         setSelectedOption(null);
         setVotingOpen(false);
@@ -93,48 +92,35 @@ export default function StudentView() {
     return () => { unsubs.forEach((u) => u?.()); };
   }, [connected, on]);
 
-  const currentSlideData = slides[currentSlide - 1];
-  const isVotingSlide = currentSlide === 5;
-
   // ── Join Screen ──
   if (!joined) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col">
-        {/* Header */}
-        <header className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-          <div>
-            <h1 className="text-lg font-bold text-slate-900">{t(labels.decisionPoint1)}</h1>
-            <p className="text-xs text-slate-500">{t(labels.esgLinkedPay)}</p>
-          </div>
-          <Button variant="ghost" size="sm" onClick={toggleLang} className="gap-1">
-            <Globe className="h-4 w-4" />
-            {t(labels.language)}
-          </Button>
-        </header>
-
+        <StudentHeader lang={lang} toggleLang={toggleLang} t={t} />
         <div className="flex-1 flex items-center justify-center p-6">
-          <Card className="w-full max-w-sm">
+          <Card className="w-full max-w-sm shadow-lg">
             <CardContent className="p-6">
               <div className="text-center mb-6">
                 <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Users className="h-8 w-8 text-blue-600" />
+                  <UsersIcon className="h-8 w-8 text-blue-600" />
                 </div>
                 <h2 className="text-xl font-bold text-slate-900">{t(labels.joinSession)}</h2>
+                <p className="text-sm text-slate-500 mt-1">
+                  {lang === "en" ? "ESG Executive Compensation Case" : "ESG高管薪酬案例"}
+                </p>
               </div>
 
               <div className="space-y-4">
-                <div>
-                  <Input
-                    placeholder={t(labels.enterName)}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && handleJoin()}
-                    className="text-base h-12"
-                    autoFocus
-                  />
-                </div>
+                <Input
+                  placeholder={t(labels.enterName)}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleJoin()}
+                  className="text-base h-12"
+                  autoFocus
+                />
                 {error && <p className="text-sm text-red-600">{error}</p>}
-                <Button onClick={handleJoin} className="w-full h-12 text-base" disabled={!connected}>
+                <Button onClick={handleJoin} className="w-full h-12 text-base font-semibold" disabled={!connected}>
                   {!connected ? t(labels.connecting) : t(labels.join)}
                 </Button>
               </div>
@@ -160,87 +146,102 @@ export default function StudentView() {
   }
 
   // ── Voted Confirmation ──
-  if (hasVoted && isVotingSlide) {
+  if (hasVoted) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col">
-        <StudentHeader lang={lang} toggleLang={toggleLang} t={t} currentSlide={currentSlide} />
+        <StudentHeader lang={lang} toggleLang={toggleLang} t={t} />
         <div className="flex-1 flex items-center justify-center p-6">
-          <div className="text-center">
-            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <CheckCircle2 className="h-10 w-10 text-green-600" />
+          <div className="text-center max-w-sm">
+            <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle2 className="h-12 w-12 text-green-600" />
             </div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">{t(labels.voted)}</h2>
-            <p className="text-base text-slate-600 max-w-xs mx-auto">{t(labels.votedMessage)}</p>
+            <h2 className="text-2xl font-bold text-slate-900 mb-3">{t(labels.voted)}</h2>
+            <p className="text-base text-slate-600 leading-relaxed">{t(labels.votedMessage)}</p>
           </div>
         </div>
       </div>
     );
   }
 
-  // ── Voting Slide ──
-  if (isVotingSlide && votingOpen && currentSlideData?.options) {
+  // ── Voting Screen ──
+  if (votingOpen && votingOptions.length > 0) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col">
-        <StudentHeader lang={lang} toggleLang={toggleLang} t={t} currentSlide={currentSlide} />
+        <StudentHeader lang={lang} toggleLang={toggleLang} t={t} />
         <div className="flex-1 p-4 overflow-auto">
-          <h2 className="text-xl font-bold text-slate-900 mb-2">{currentSlideData.title[lang]}</h2>
-          <p className="text-sm text-slate-600 mb-4">{currentSlideData.content[lang]}</p>
+          <div className="max-w-md mx-auto">
+            <h2 className="text-lg font-bold text-slate-900 mb-1 text-center">
+              {lang === "en" ? "Cast Your Vote" : "请投票"}
+            </h2>
+            <p className="text-sm text-slate-500 mb-5 text-center">{t(labels.selectOption)}</p>
 
-          <div className="space-y-3 mb-6">
-            {currentSlideData.options.map((opt, i) => (
-              <button
-                key={opt.id}
-                onClick={() => setSelectedOption(opt.id)}
-                className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
-                  selectedOption === opt.id
-                    ? "border-blue-500 bg-blue-50 shadow-md"
-                    : "border-slate-200 bg-white hover:border-slate-300"
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0 ${
-                      selectedOption === opt.id ? "ring-2 ring-blue-300 ring-offset-2" : ""
-                    }`}
-                    style={{ backgroundColor: OPTION_COLORS[i] }}
-                  >
-                    {opt.id}
+            <div className="space-y-3 mb-6">
+              {votingOptions.map((opt, i) => (
+                <button
+                  key={opt.id}
+                  onClick={() => setSelectedOption(opt.id)}
+                  className={`w-full text-left p-4 rounded-xl border-2 transition-all active:scale-[0.98] ${
+                    selectedOption === opt.id
+                      ? "border-blue-500 bg-blue-50 shadow-lg"
+                      : "border-slate-200 bg-white hover:border-slate-300 shadow-sm"
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <div
+                      className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-lg shrink-0 transition-all ${
+                        selectedOption === opt.id ? "ring-3 ring-blue-300 ring-offset-2" : ""
+                      }`}
+                      style={{ backgroundColor: OPTION_COLORS[i] }}
+                    >
+                      {opt.id}
+                    </div>
+                    <div className="pt-1">
+                      <h3 className="font-semibold text-slate-900 text-base">{opt.label[lang]}</h3>
+                      <p className="text-sm text-slate-500 mt-1 leading-relaxed">{opt.description[lang]}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-slate-900 text-sm">{opt.label[lang]}</h3>
-                    <p className="text-xs text-slate-500 mt-1">{opt.description[lang]}</p>
-                  </div>
-                </div>
-              </button>
-            ))}
+                </button>
+              ))}
+            </div>
+
+            {error && <p className="text-sm text-red-600 mb-3 text-center">{error}</p>}
+
+            <Button
+              onClick={handleVote}
+              className="w-full h-12 text-base font-semibold"
+              disabled={!selectedOption || submitting}
+            >
+              {submitting
+                ? (lang === "en" ? "Submitting..." : "提交中...")
+                : t(labels.submit)}
+            </Button>
           </div>
-
-          {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
-
-          <Button
-            onClick={handleVote}
-            className="w-full h-12 text-base"
-            disabled={!selectedOption || submitting}
-          >
-            {submitting ? t(labels.connecting) : t(labels.submit)}
-          </Button>
         </div>
       </div>
     );
   }
 
-  // ── Regular Slide View ──
+  // ── Waiting Screen (voting not open yet) ──
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      <StudentHeader lang={lang} toggleLang={toggleLang} t={t} currentSlide={currentSlide} />
-      <div className="flex-1 p-4 overflow-auto">
-        {currentSlideData ? (
-          <StudentSlideContent slide={currentSlideData} lang={lang} />
-        ) : (
-          <div className="flex items-center justify-center h-full">
-            <p className="text-slate-400">{t(labels.waitingForSlide)}</p>
+      <StudentHeader lang={lang} toggleLang={toggleLang} t={t} />
+      <div className="flex-1 flex items-center justify-center p-6">
+        <div className="text-center max-w-sm">
+          <div className="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Clock className="h-10 w-10 text-blue-400" />
           </div>
-        )}
+          <h2 className="text-xl font-bold text-slate-900 mb-2">
+            {lang === "en" ? "You're Connected!" : "已成功连接！"}
+          </h2>
+          <p className="text-base text-slate-500 leading-relaxed">
+            {t(labels.waitingForSlide)}
+          </p>
+          <p className="text-sm text-slate-400 mt-4">
+            {lang === "en"
+              ? "Please look at the classroom screen for the presentation."
+              : "请关注教室大屏幕上的演示内容。"}
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -252,20 +253,16 @@ function StudentHeader({
   lang,
   toggleLang,
   t,
-  currentSlide,
 }: {
   lang: "en" | "zh";
   toggleLang: () => void;
   t: (text: { en: string; zh: string }) => string;
-  currentSlide: number;
 }) {
   return (
     <header className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-      <div className="flex items-center gap-2">
+      <div>
         <h1 className="text-base font-bold text-slate-900">{t(labels.decisionPoint1)}</h1>
-        <Badge variant="outline" className="text-xs">
-          {currentSlide} / {slides.length}
-        </Badge>
+        <p className="text-xs text-slate-500">{t(labels.esgLinkedPay)}</p>
       </div>
       <Button variant="ghost" size="sm" onClick={toggleLang} className="gap-1 text-xs">
         <Globe className="h-3.5 w-3.5" />
@@ -275,7 +272,7 @@ function StudentHeader({
   );
 }
 
-function Users({ className }: { className?: string }) {
+function UsersIcon({ className }: { className?: string }) {
   return (
     <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -284,86 +281,4 @@ function Users({ className }: { className?: string }) {
       <path d="M16 3.13a4 4 0 0 1 0 7.75" />
     </svg>
   );
-}
-
-function StudentSlideContent({ slide, lang }: { slide: (typeof slides)[number]; lang: "en" | "zh" }) {
-  const title = slide.title[lang];
-  const content = slide.content[lang];
-
-  if (slide.type === "intro" || slide.type === "context") {
-    return (
-      <div>
-        <h2 className="text-2xl font-bold text-slate-900 mb-4">{title}</h2>
-        <div className="text-base leading-relaxed text-slate-700 whitespace-pre-line">{content}</div>
-      </div>
-    );
-  }
-
-  if ((slide.type === "options" || slide.type === "options-detail") && slide.options) {
-    return (
-      <div>
-        <h2 className="text-xl font-bold text-slate-900 mb-2">{title}</h2>
-        <p className="text-sm text-slate-600 mb-4">{content}</p>
-        <div className="space-y-3">
-          {slide.options.map((opt, i) => (
-            <Card key={opt.id} className="border border-slate-200">
-              <CardContent className="p-4">
-                <div className="flex items-start gap-3">
-                  <div
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0"
-                    style={{ backgroundColor: ["#3b82f6", "#10b981", "#f59e0b"][i] }}
-                  >
-                    {opt.id}
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-slate-900 text-sm">{opt.label[lang]}</h3>
-                    <p className="text-xs text-slate-500 mt-1">{opt.description[lang]}</p>
-                    {slide.type === "options-detail" && opt.pros && opt.cons && (
-                      <div className="mt-2 space-y-1">
-                        <p className="text-xs">
-                          <span className="font-semibold text-green-700">{lang === "en" ? "Pros: " : "优势："}</span>
-                          <span className="text-green-800">{opt.pros[lang]}</span>
-                        </p>
-                        <p className="text-xs">
-                          <span className="font-semibold text-red-700">{lang === "en" ? "Cons: " : "劣势："}</span>
-                          <span className="text-red-800">{opt.cons[lang]}</span>
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (slide.type === "reveal") {
-    return (
-      <div>
-        <h2 className="text-2xl font-bold text-slate-900 mb-4">{title}</h2>
-        <div className="text-sm leading-relaxed text-slate-700 whitespace-pre-line">
-          {renderBoldText(content)}
-        </div>
-      </div>
-    );
-  }
-
-  return null;
-}
-
-function renderBoldText(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return (
-        <strong key={i} className="text-slate-900 font-bold">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    return <span key={i}>{part}</span>;
-  });
 }

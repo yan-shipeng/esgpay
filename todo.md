@@ -21,3 +21,14 @@
 - [x] Persistent session for student rejoin on disconnect
 - [x] Reveal slide (Slide 7) with real company identities
 - [x] Vitest tests for core functionality
+
+## Design Change: Teacher = Full Presentation, Student = Voting Only
+- [x] Teacher panel: full-screen presentation with all slide content (intro, context, options, pros/cons, reveal)
+- [x] Teacher panel: embedded slide controls (advance/back) as overlay or bottom bar
+- [x] Teacher panel: QR code displayed on presentation (e.g. corner or dedicated area)
+- [x] Teacher panel: voting results (bar/pie charts) shown on teacher reveal button press
+- [x] Student interface: remove all slide content viewing
+- [x] Student interface: show only name entry + voting options + submitted confirmation
+- [x] Student interface: when teacher advances to next decision point, students see next options
+- [x] Update Socket.IO events to match new simplified student flow
+- [x] Update tests for new architecture (21 tests passing)
