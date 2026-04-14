@@ -60,4 +60,4 @@
 - [x] Enrich DP3 reveal slide (ESG Weighting - Bamboo Logistics/Schneider) with full narrative and images
 - [x] Enrich DP4 reveal slide (Crisis/Shocks - Schneider Electric) with full narrative and images
 - [x] Maintain progressive reveal format and bilingual support for all reveal slides
-- [ ] Deploy updated version to production
+- [x] Deploy updated version to production (Public visibility: esgpaycase-vuscsphx.manus.space)
