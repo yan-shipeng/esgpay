@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { useSocket } from "@/hooks/useSocket";
-import { useLanguage, labels } from "@/contexts/LanguageContext";
-import { slides } from "@shared/slideContent";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { slides, dpOptions, dpVotingSlideIds, slideToDP } from "@shared/slideContent";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -39,39 +39,44 @@ interface StudentInfo {
 }
 
 const OPTION_COLORS = ["#3b82f6", "#10b981", "#f59e0b"];
-const OPTION_LABELS_EN = ["A: Conservative", "B: Balanced", "C: Aggressive"];
-const OPTION_LABELS_ZH = ["A：保守", "B：平衡", "C：激进"];
 
 export default function TeacherPanel() {
   const { connected, emit, on } = useSocket();
-  const { lang, toggleLang, t } = useLanguage();
+  const { lang, toggleLang } = useLanguage();
 
-  const [currentSlide, setCurrentSlide] = useState(1);
+  const [currentSlideId, setCurrentSlideId] = useState(1);
+  const [currentStep, setCurrentStep] = useState(0);
   const [students, setStudents] = useState<StudentInfo[]>([]);
   const [studentCount, setStudentCount] = useState(0);
   const [voteCount, setVoteCount] = useState(0);
   const [voteTally, setVoteTally] = useState<Record<string, number>>({ A: 0, B: 0, C: 0 });
   const [resultsRevealed, setResultsRevealed] = useState(false);
   const [votingOpen, setVotingOpen] = useState(false);
+  const [activeVotingDP, setActiveVotingDP] = useState(0);
   const [showControls, setShowControls] = useState(true);
+
+  const currentSlide = slides.find((s) => s.id === currentSlideId);
+  const currentDP = currentSlide?.decisionPoint || 0;
 
   // Join as teacher
   useEffect(() => {
     if (!connected) return;
     emit("teacher:join", undefined, (res: any) => {
       if (res?.success) {
-        setCurrentSlide(res.currentSlide);
+        setCurrentSlideId(res.currentSlide);
+        setCurrentStep(res.currentStep);
         setStudents(res.students || []);
         setStudentCount(res.studentCount || 0);
         setVoteTally(res.voteTally || { A: 0, B: 0, C: 0 });
         setVotingOpen(res.votingOpen || false);
+        setActiveVotingDP(res.activeVotingDP || 0);
         setResultsRevealed(res.resultsRevealed || false);
-        setVoteCount(res.totalVotes || 0);
+        setVoteCount(res.voteCount || 0);
       }
     });
   }, [connected, emit]);
 
-  // Listen for events
+  // Listen for socket events
   useEffect(() => {
     if (!connected) return;
     const unsubs = [
@@ -80,20 +85,34 @@ export default function TeacherPanel() {
         setStudentCount(data.length);
       }),
       on("session:studentCount", (count: number) => setStudentCount(count)),
-      on("session:voteCount", (count: number) => setVoteCount(count)),
-      on("session:voteTally", (tally: Record<string, number>) => setVoteTally(tally)),
-      on("session:slideChanged", (data: { slideId: number; votingOpen: boolean }) => {
-        setCurrentSlide(data.slideId);
+      on("session:voteCount", (data: { dp: number; count: number }) => setVoteCount(data.count)),
+      on("session:voteTally", (data: { dp: number; tally: Record<string, number>; voteCount: number }) => {
+        setVoteTally(data.tally);
+        setVoteCount(data.voteCount);
+      }),
+      on("session:slideChanged", (data: { slideId: number; step?: number; votingOpen: boolean }) => {
+        setCurrentSlideId(data.slideId);
+        setCurrentStep(data.step ?? 0);
         setVotingOpen(data.votingOpen);
       }),
-      on("session:votingStatus", (data: { open: boolean }) => setVotingOpen(data.open)),
+      on("session:stepChanged", (data: { step: number }) => setCurrentStep(data.step)),
+      on("session:votingStatus", (data: { open: boolean; dp: number }) => {
+        setVotingOpen(data.open);
+        setActiveVotingDP(data.dp);
+      }),
       on("session:resultsHidden", () => setResultsRevealed(false)),
+      on("session:dpVotesReset", (data: { dp: number }) => {
+        setVoteTally({ A: 0, B: 0, C: 0 });
+        setVoteCount(0);
+      }),
       on("session:reset", () => {
-        setCurrentSlide(1);
+        setCurrentSlideId(1);
+        setCurrentStep(0);
         setVoteTally({ A: 0, B: 0, C: 0 });
         setVoteCount(0);
         setResultsRevealed(false);
         setVotingOpen(false);
+        setActiveVotingDP(0);
       }),
     ];
     return () => { unsubs.forEach((u) => u?.()); };
@@ -101,14 +120,53 @@ export default function TeacherPanel() {
 
   const goToSlide = useCallback((slideId: number) => {
     if (slideId < 1 || slideId > slides.length) return;
-    emit("teacher:setSlide", { slideId });
-    setCurrentSlide(slideId);
+    emit("teacher:setSlide", { slideId, step: 0, dp: slideToDP[slideId] || 0 });
+    setCurrentSlideId(slideId);
+    setCurrentStep(0);
   }, [emit]);
 
-  const toggleVoting = useCallback(() => {
-    emit("teacher:toggleVoting", { open: !votingOpen });
-    setVotingOpen(!votingOpen);
-  }, [emit, votingOpen]);
+  const advanceStep = useCallback(() => {
+    if (!currentSlide) return;
+    const maxSteps = currentSlide.steps.length;
+    if (currentStep < maxSteps - 1) {
+      const nextStep = currentStep + 1;
+      emit("teacher:setStep", { step: nextStep });
+      setCurrentStep(nextStep);
+    } else {
+      // All steps revealed, advance to next slide
+      goToSlide(currentSlideId + 1);
+    }
+  }, [currentSlide, currentStep, emit, currentSlideId, goToSlide]);
+
+  const retreatStep = useCallback(() => {
+    if (currentStep > 0) {
+      const prevStep = currentStep - 1;
+      emit("teacher:setStep", { step: prevStep });
+      setCurrentStep(prevStep);
+    } else if (currentSlideId > 1) {
+      // Go to previous slide, show all steps
+      const prevSlideId = currentSlideId - 1;
+      const prevSlide = slides.find((s) => s.id === prevSlideId);
+      const maxSteps = prevSlide?.steps.length || 0;
+      emit("teacher:setSlide", { slideId: prevSlideId, step: maxSteps - 1, dp: slideToDP[prevSlideId] || 0 });
+      setCurrentSlideId(prevSlideId);
+      setCurrentStep(maxSteps - 1);
+    }
+  }, [currentStep, currentSlideId, emit]);
+
+  const openVoting = useCallback(() => {
+    if (!currentSlide) return;
+    // Find which DP this slide belongs to
+    const dp = currentSlide.decisionPoint;
+    emit("teacher:openVoting", { dp });
+    setVotingOpen(true);
+    setActiveVotingDP(dp);
+  }, [currentSlide, emit]);
+
+  const closeVoting = useCallback(() => {
+    emit("teacher:closeVoting");
+    setVotingOpen(false);
+  }, [emit]);
 
   const revealResults = useCallback(() => {
     emit("teacher:revealResults");
@@ -126,25 +184,28 @@ export default function TeacherPanel() {
     }
   }, [emit, lang]);
 
-  const currentSlideData = slides[currentSlide - 1];
   const studentUrl = `${window.location.origin}/vote`;
-  const optionLabels = lang === "en" ? OPTION_LABELS_EN : OPTION_LABELS_ZH;
+  const isVotingSlide = currentSlide?.type === "options";
+  const maxSteps = currentSlide?.steps.length || 0;
+  const allStepsRevealed = currentStep >= maxSteps - 1;
 
-  const chartData = useMemo(() => [
-    { name: optionLabels[0], value: voteTally.A || 0, fill: OPTION_COLORS[0] },
-    { name: optionLabels[1], value: voteTally.B || 0, fill: OPTION_COLORS[1] },
-    { name: optionLabels[2], value: voteTally.C || 0, fill: OPTION_COLORS[2] },
-  ], [voteTally, optionLabels]);
+  const chartData = useMemo(() => {
+    const dpOpts = dpOptions[activeVotingDP] || [];
+    return dpOpts.map((opt, i) => ({
+      name: opt.label[lang],
+      value: voteTally[opt.id] || 0,
+      fill: OPTION_COLORS[i],
+    }));
+  }, [voteTally, activeVotingDP, lang]);
 
   const totalVotesForChart = (voteTally.A || 0) + (voteTally.B || 0) + (voteTally.C || 0);
-  const isVotingSlide = currentSlide === 5;
 
   if (!connected) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-900">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-400 mx-auto mb-4" />
-          <p className="text-lg text-slate-300">{t(labels.connecting)}</p>
+          <p className="text-lg text-slate-300">{lang === "en" ? "Connecting..." : "连接中..."}</p>
         </div>
       </div>
     );
@@ -154,25 +215,28 @@ export default function TeacherPanel() {
     <div className="min-h-screen bg-slate-900 text-white relative overflow-hidden">
       {/* ── Full-screen slide content ── */}
       <div className="min-h-screen flex items-center justify-center p-12 pb-28">
-        <SlideRenderer
-          slide={currentSlideData}
-          lang={lang}
-          studentUrl={studentUrl}
-          studentCount={studentCount}
-          voteCount={voteCount}
-          votingOpen={votingOpen}
-          resultsRevealed={resultsRevealed}
-          chartData={chartData}
-          totalVotesForChart={totalVotesForChart}
-          isVotingSlide={isVotingSlide}
-          t={t}
-        />
+        {currentSlide ? (
+          <SlideRenderer
+            slide={currentSlide}
+            currentStep={currentStep}
+            lang={lang}
+            studentUrl={studentUrl}
+            studentCount={studentCount}
+            voteCount={voteCount}
+            votingOpen={votingOpen}
+            resultsRevealed={resultsRevealed}
+            chartData={chartData}
+            totalVotesForChart={totalVotesForChart}
+            isVotingSlide={isVotingSlide}
+            activeVotingDP={activeVotingDP}
+          />
+        ) : null}
       </div>
 
       {/* ── Persistent QR code in top-right corner ── */}
       <div className="fixed top-4 right-4 z-40 bg-white rounded-xl p-2 shadow-2xl">
         <QRCodeSVG value={studentUrl} size={80} level="M" />
-        <p className="text-[9px] text-slate-500 text-center mt-1 font-medium">{t(labels.qrCode)}</p>
+        <p className="text-[9px] text-slate-500 text-center mt-1 font-medium">{lang === "en" ? "Student Vote" : "学生投票"}</p>
       </div>
 
       {/* ── Status bar (top-left) ── */}
@@ -188,7 +252,7 @@ export default function TeacherPanel() {
           </div>
           {votingOpen && (
             <Badge className="bg-green-600 text-white text-xs animate-pulse">
-              {t(labels.votingOpen)}
+              {lang === "en" ? "Voting Open" : "投票进行中"}
             </Badge>
           )}
         </div>
@@ -201,72 +265,73 @@ export default function TeacherPanel() {
         }`}
       >
         <div className="bg-slate-800/95 backdrop-blur border-t border-slate-700 px-6 py-3">
-          <div className="flex items-center justify-between max-w-7xl mx-auto">
-            {/* Left: navigation */}
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between max-w-7xl mx-auto gap-4">
+            {/* Left: step navigation */}
+            <div className="flex items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => goToSlide(currentSlide - 1)}
-                disabled={currentSlide <= 1}
+                onClick={retreatStep}
+                disabled={currentSlideId === 1 && currentStep === 0}
                 className="gap-1 bg-slate-700 border-slate-600 text-white hover:bg-slate-600"
               >
                 <ChevronLeft className="h-4 w-4" />
-                {t(labels.prevSlide)}
               </Button>
-
-              <div className="flex items-center gap-1.5">
-                {slides.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => goToSlide(i + 1)}
-                    className={`w-7 h-7 rounded-full text-xs font-medium transition-all ${
-                      currentSlide === i + 1
-                        ? "bg-blue-500 text-white shadow-lg shadow-blue-500/30 scale-110"
-                        : "bg-slate-600 text-slate-300 hover:bg-slate-500"
-                    }`}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
+              <div className="text-sm text-slate-300">
+                Step {currentStep + 1} / {maxSteps}
               </div>
-
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => goToSlide(currentSlide + 1)}
-                disabled={currentSlide >= slides.length}
+                onClick={advanceStep}
+                disabled={currentSlideId === slides.length && allStepsRevealed}
                 className="gap-1 bg-slate-700 border-slate-600 text-white hover:bg-slate-600"
               >
-                {t(labels.nextSlide)}
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
 
-            {/* Center: voting controls */}
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={toggleVoting}
-                variant={votingOpen ? "destructive" : "default"}
-                size="sm"
-                className="gap-1"
-              >
-                {votingOpen ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
-                {votingOpen ? t(labels.closeVoting) : t(labels.openVoting)}
-              </Button>
-              <Button
-                onClick={resultsRevealed ? hideResults : revealResults}
-                variant="outline"
-                size="sm"
-                className="gap-1 bg-slate-700 border-slate-600 text-white hover:bg-slate-600"
-              >
-                {resultsRevealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                {resultsRevealed ? t(labels.hideResults) : t(labels.revealResults)}
-              </Button>
+            {/* Center: slide navigation */}
+            <div className="flex items-center gap-1.5 overflow-x-auto">
+              {slides.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => goToSlide(i + 1)}
+                  className={`px-2 py-1 rounded text-xs font-medium transition-all shrink-0 ${
+                    currentSlideId === i + 1
+                      ? "bg-blue-500 text-white shadow-lg shadow-blue-500/30"
+                      : "bg-slate-600 text-slate-300 hover:bg-slate-500"
+                  }`}
+                >
+                  {i + 1}
+                </button>
+              ))}
             </div>
 
-            {/* Right: utilities */}
+            {/* Right: voting & utilities */}
             <div className="flex items-center gap-2">
+              {isVotingSlide && (
+                <>
+                  <Button
+                    onClick={votingOpen ? closeVoting : openVoting}
+                    variant={votingOpen ? "destructive" : "default"}
+                    size="sm"
+                    className="gap-1"
+                  >
+                    {votingOpen ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
+                    {votingOpen ? (lang === "en" ? "Close" : "关闭") : (lang === "en" ? "Open" : "开启")}
+                  </Button>
+                  <Button
+                    onClick={resultsRevealed ? hideResults : revealResults}
+                    variant="outline"
+                    size="sm"
+                    className="gap-1 bg-slate-700 border-slate-600 text-white hover:bg-slate-600"
+                  >
+                    {resultsRevealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    {resultsRevealed ? (lang === "en" ? "Hide" : "隐藏") : (lang === "en" ? "Show" : "显示")}
+                  </Button>
+                </>
+              )}
               <Button
                 variant="ghost"
                 size="sm"
@@ -274,7 +339,7 @@ export default function TeacherPanel() {
                 className="gap-1 text-slate-300 hover:text-white hover:bg-slate-700"
               >
                 <Globe className="h-3.5 w-3.5" />
-                {t(labels.language)}
+                {lang === "en" ? "中文" : "EN"}
               </Button>
               <Button
                 variant="ghost"
@@ -301,9 +366,10 @@ export default function TeacherPanel() {
   );
 }
 
-// ── Full-screen Slide Renderer ──
+// ── Full-screen Slide Renderer with Progressive Reveal ──
 function SlideRenderer({
   slide,
+  currentStep,
   lang,
   studentUrl,
   studentCount,
@@ -313,9 +379,10 @@ function SlideRenderer({
   chartData,
   totalVotesForChart,
   isVotingSlide,
-  t,
+  activeVotingDP,
 }: {
   slide: (typeof slides)[number];
+  currentStep: number;
   lang: "en" | "zh";
   studentUrl: string;
   studentCount: number;
@@ -325,136 +392,132 @@ function SlideRenderer({
   chartData: Array<{ name: string; value: number; fill: string }>;
   totalVotesForChart: number;
   isVotingSlide: boolean;
-  t: (text: { en: string; zh: string }) => string;
+  activeVotingDP: number;
 }) {
   if (!slide) return null;
 
-  const title = slide.title[lang];
-  const content = slide.content[lang];
+  // Render only steps up to currentStep (progressive reveal)
+  const visibleSteps = slide.steps.slice(0, currentStep + 1);
 
-  // ── Intro / Context slides ──
-  if (slide.type === "intro" || slide.type === "context") {
-    return (
-      <div className="max-w-5xl mx-auto w-full">
-        <h2 className="text-5xl font-bold text-white mb-10 leading-tight">{title}</h2>
-        <div className="text-2xl leading-relaxed text-slate-200 whitespace-pre-line">{content}</div>
-      </div>
-    );
-  }
+  return (
+    <div className="max-w-5xl mx-auto w-full">
+      {/* Render all visible steps */}
+      {visibleSteps.map((step, idx) => (
+        <div key={idx} className="mb-8 animate-fadeIn">
+          {step.type === "badge" && (
+            <Badge className="bg-blue-600 text-white text-xs px-3 py-1 mb-6">
+              {step.text?.[lang]}
+            </Badge>
+          )}
 
-  // ── Options slide (voting slide) ──
-  if (slide.type === "options" && slide.options) {
-    return (
-      <div className="max-w-5xl mx-auto w-full">
-        <h2 className="text-4xl font-bold text-white mb-3">{title}</h2>
-        <p className="text-xl text-slate-300 mb-8">{content}</p>
+          {step.type === "heading" && (
+            <h1 className="text-6xl font-bold text-white mb-8 leading-tight">
+              {step.text?.[lang]}
+            </h1>
+          )}
 
-        <div className="grid gap-5 mb-8">
-          {slide.options.map((opt, i) => (
-            <Card key={opt.id} className="bg-slate-800/80 border-slate-700 hover:border-slate-500 transition-colors">
+          {step.type === "subheading" && (
+            <h2 className="text-4xl font-bold text-white mb-6">
+              {step.text?.[lang]}
+            </h2>
+          )}
+
+          {step.type === "paragraph" && (
+            <p className="text-2xl leading-relaxed text-slate-200 mb-6">
+              {step.text?.[lang]}
+            </p>
+          )}
+
+          {step.type === "option-card" && step.option && (
+            <Card className="bg-slate-800/80 border-slate-700 mb-6 hover:border-slate-500 transition-colors">
               <CardContent className="p-6">
                 <div className="flex items-start gap-5">
                   <div
-                    className="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-2xl shrink-0"
-                    style={{ backgroundColor: OPTION_COLORS[i] }}
+                    className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-3xl shrink-0"
+                    style={{ backgroundColor: OPTION_COLORS[["A", "B", "C"].indexOf(step.option.id)] }}
                   >
-                    {opt.id}
+                    {step.option.id}
                   </div>
                   <div>
-                    <h3 className="text-2xl font-semibold text-white mb-2">{opt.label[lang]}</h3>
-                    <p className="text-lg text-slate-300">{opt.description[lang]}</p>
+                    <h3 className="text-2xl font-semibold text-white mb-2">
+                      {step.option.label[lang]}
+                    </h3>
+                    <p className="text-lg text-slate-300 mb-4">
+                      {step.option.description[lang]}
+                    </p>
+                    <p className="text-sm text-slate-400 italic mb-2">
+                      <strong>{lang === "en" ? "Faction:" : "支持方："}</strong> {step.option.faction[lang]}
+                    </p>
+                    <p className="text-sm text-amber-300">
+                      <strong>{lang === "en" ? "Hidden Trap:" : "隐藏陷阱："}</strong> {step.option.trap[lang]}
+                    </p>
                   </div>
                 </div>
               </CardContent>
             </Card>
-          ))}
+          )}
+
+          {step.type === "proscons-row" && step.proscons && (
+            <div className="bg-slate-800/50 rounded-lg border border-slate-700 p-6 mb-4">
+              <div className="flex items-center gap-3 mb-3">
+                <div
+                  className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold"
+                  style={{ backgroundColor: OPTION_COLORS[["A", "B", "C"].indexOf(step.proscons.option)] }}
+                >
+                  {step.proscons.option}
+                </div>
+                <h4 className="text-xl font-semibold text-white">{step.proscons.label[lang]}</h4>
+              </div>
+              <div className="grid grid-cols-2 gap-6 mb-4">
+                <div>
+                  <p className="text-sm font-semibold text-green-400 mb-2">{lang === "en" ? "Pros:" : "优势："}</p>
+                  <p className="text-base text-green-300">{step.proscons.pro[lang]}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-red-400 mb-2">{lang === "en" ? "Cons:" : "劣势："}</p>
+                  <p className="text-base text-red-300">{step.proscons.con[lang]}</p>
+                </div>
+              </div>
+              <p className="text-sm text-amber-300 italic">
+                <strong>{lang === "en" ? "Core Tension:" : "核心张力："}</strong> {step.proscons.tension[lang]}
+              </p>
+            </div>
+          )}
+
+          {step.type === "reveal-item" && step.reveal && (
+            <div className="bg-slate-800/60 rounded-lg border border-slate-700 p-6 mb-4">
+              <p className="text-sm font-semibold text-blue-400 mb-2">{step.reveal.company}</p>
+              <p className="text-lg text-slate-200 mb-3">{step.reveal.what[lang]}</p>
+              <p className="text-base text-slate-300 italic">{step.reveal.insight[lang]}</p>
+            </div>
+          )}
+
+          {step.type === "divider" && (
+            <div className="border-t border-slate-700 my-6" />
+          )}
         </div>
+      ))}
 
-        {/* Voting status & results area */}
-        {votingOpen && !resultsRevealed && (
-          <div className="text-center py-4">
-            <p className="text-lg text-green-400 animate-pulse">
-              {lang === "en"
-                ? `Voting is open — ${voteCount} of ${studentCount} students have voted`
-                : `投票进行中 — ${studentCount}名学生中已有${voteCount}人投票`}
-            </p>
-          </div>
-        )}
-
-        {resultsRevealed && totalVotesForChart > 0 && (
-          <VotingResultsDisplay chartData={chartData} totalVotes={totalVotesForChart} lang={lang} />
-        )}
-      </div>
-    );
-  }
-
-  // ── Options detail (pros/cons table) ──
-  if (slide.type === "options-detail" && slide.options) {
-    return (
-      <div className="max-w-6xl mx-auto w-full">
-        <h2 className="text-4xl font-bold text-white mb-3">{title}</h2>
-        <p className="text-xl text-slate-300 mb-8">{content}</p>
-        <div className="overflow-x-auto rounded-xl border border-slate-700">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr className="bg-slate-800">
-                <th className="border-b border-slate-700 px-5 py-4 text-left font-semibold text-slate-200 w-1/4 text-lg">
-                  {lang === "en" ? "Option" : "选项"}
-                </th>
-                <th className="border-b border-slate-700 px-5 py-4 text-left font-semibold text-green-400 w-[37.5%] text-lg">
-                  {lang === "en" ? "Pros" : "优势"}
-                </th>
-                <th className="border-b border-slate-700 px-5 py-4 text-left font-semibold text-red-400 w-[37.5%] text-lg">
-                  {lang === "en" ? "Cons" : "劣势"}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {slide.options.map((opt, i) => (
-                <tr key={opt.id} className={i % 2 === 0 ? "bg-slate-800/50" : "bg-slate-800/30"}>
-                  <td className="border-b border-slate-700/50 px-5 py-4 align-top">
-                    <div className="flex items-center gap-3 mb-2">
-                      <span
-                        className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0"
-                        style={{ backgroundColor: OPTION_COLORS[i] }}
-                      >
-                        {opt.id}
-                      </span>
-                      <span className="font-semibold text-white text-base">{opt.label[lang]}</span>
-                    </div>
-                    <p className="text-sm text-slate-400 mt-1">{opt.description[lang]}</p>
-                  </td>
-                  <td className="border-b border-slate-700/50 px-5 py-4 align-top text-green-300 text-base leading-relaxed">
-                    {opt.pros?.[lang]}
-                  </td>
-                  <td className="border-b border-slate-700/50 px-5 py-4 align-top text-red-300 text-base leading-relaxed">
-                    {opt.cons?.[lang]}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* Voting status (only on options slides) */}
+      {isVotingSlide && votingOpen && !resultsRevealed && (
+        <div className="text-center py-4 mt-8 bg-green-900/30 rounded-lg border border-green-700">
+          <p className="text-lg text-green-400 animate-pulse">
+            {lang === "en"
+              ? `Voting is open — ${voteCount} of ${studentCount} students have voted`
+              : `投票进行中 — ${studentCount}名学生中已有${voteCount}人投票`}
+          </p>
         </div>
-      </div>
-    );
-  }
+      )}
 
-  // ── Reveal slide ──
-  if (slide.type === "reveal") {
-    return (
-      <div className="max-w-5xl mx-auto w-full">
-        <h2 className="text-4xl font-bold text-white mb-8">{title}</h2>
-        <div className="text-xl leading-relaxed text-slate-200 whitespace-pre-line">
-          {renderBoldText(content)}
-        </div>
-      </div>
-    );
-  }
-
-  return null;
+      {/* Voting results (only on options slides) */}
+      {isVotingSlide && resultsRevealed && totalVotesForChart > 0 && (
+        <VotingResultsDisplay chartData={chartData} totalVotes={totalVotesForChart} lang={lang} />
+      )}
+    </div>
+  );
 }
 
-// ── Voting Results Display (shown on teacher screen only) ──
+// ── Voting Results Display ──
 function VotingResultsDisplay({
   chartData,
   totalVotes,
@@ -465,7 +528,7 @@ function VotingResultsDisplay({
   lang: "en" | "zh";
 }) {
   return (
-    <div className="mt-6 bg-slate-800/80 rounded-2xl border border-slate-700 p-8">
+    <div className="mt-8 bg-slate-800/80 rounded-2xl border border-slate-700 p-8">
       <h3 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
         <BarChart3 className="h-6 w-6 text-blue-400" />
         {lang === "en" ? "Voting Results" : "投票结果"}
@@ -524,18 +587,4 @@ function VotingResultsDisplay({
       </div>
     </div>
   );
-}
-
-function renderBoldText(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return (
-        <strong key={i} className="text-white font-bold">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    return <span key={i}>{part}</span>;
-  });
 }

@@ -32,3 +32,16 @@
 - [x] Student interface: when teacher advances to next decision point, students see next options
 - [x] Update Socket.IO events to match new simplified student flow
 - [x] Update tests for new architecture (21 tests passing)
+
+## Multi-Decision-Point Expansion (DP1 redesign + DP2-4)
+- [x] Rewrite DP1 slide content with conflict-driven stakeholder options (bilingual)
+- [x] Add DP2 slides: Choosing the Right ESG Metrics (bilingual, conflict-driven)
+- [x] Add DP3 slides: Handling Uncontrollable Shocks / Crisis Dilemma (bilingual, conflict-driven)
+- [x] Add DP4 slides: Dealing with High-Stakes Metrics / Safety & Fatalities (bilingual, conflict-driven)
+- [x] Update Socket.IO server for multi-round voting (4 decision points, independent vote tracking)
+- [x] Update TeacherPanel for multi-DP navigation (advance between decision points)
+- [x] Update StudentView for multi-round voting (new options per decision point)
+- [x] Ensure bilingual toggle covers all new content
+- [x] Update tests for multi-round voting architecture (21 tests passing)
+- [x] Progressive click-to-reveal animation on all slides (each click reveals next content block)
+- [ ] Deploy to production

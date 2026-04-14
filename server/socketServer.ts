@@ -5,47 +5,60 @@ export interface Student {
   id: string;
   name: string;
   connectedAt: number;
-  voted: boolean;
-  vote?: string;
+  // Per-DP vote tracking: dpVotes[dp] = optionId voted
+  dpVotes: Record<number, string>;
 }
 
 export interface SessionState {
   currentSlide: number;
+  currentStep: number;       // Which reveal step is shown (0-indexed)
+  currentDP: number;         // Active decision point (0 = intro, 1-4)
   students: Map<string, Student>;
-  votes: Map<string, string>; // socketId -> optionId
+  // Per-DP votes: dpVotes[dp][socketId] = optionId
+  dpVotes: Record<number, Map<string, string>>;
   votingOpen: boolean;
+  activeVotingDP: number;    // Which DP is currently accepting votes
   resultsRevealed: boolean;
 }
 
-// In-memory session state (single session for classroom use)
 const session: SessionState = {
   currentSlide: 1,
+  currentStep: 0,
+  currentDP: 0,
   students: new Map(),
-  votes: new Map(),
+  dpVotes: { 1: new Map(), 2: new Map(), 3: new Map(), 4: new Map() },
   votingOpen: false,
+  activeVotingDP: 0,
   resultsRevealed: false,
 };
 
-// Track socket-to-student mapping for reconnection
-const socketToStudent = new Map<string, string>(); // socketId -> name
+// Track socket-to-name for reconnection
+const socketToName = new Map<string, string>();
 
 export function getSession(): SessionState {
   return session;
 }
 
-export function getVoteTally(): Record<string, number> {
+export function getVoteTally(dp: number): Record<string, number> {
   const tally: Record<string, number> = { A: 0, B: 0, C: 0 };
-  for (const vote of Array.from(session.votes.values())) {
+  const votes = session.dpVotes[dp];
+  if (!votes) return tally;
+  for (const vote of Array.from(votes.values())) {
     tally[vote] = (tally[vote] || 0) + 1;
   }
   return tally;
 }
 
 export function getStudentList(): Array<{ name: string; voted: boolean }> {
+  const dp = session.activeVotingDP;
   return Array.from(session.students.values()).map((s) => ({
     name: s.name,
-    voted: s.voted,
+    voted: dp > 0 ? dp in s.dpVotes && s.dpVotes[dp] !== undefined : false,
   }));
+}
+
+export function getVoteCount(dp: number): number {
+  return session.dpVotes[dp]?.size ?? 0;
 }
 
 export function initSocketServer(httpServer: HttpServer): Server {
@@ -58,14 +71,14 @@ export function initSocketServer(httpServer: HttpServer): Server {
     console.log(`[Socket] Client connected: ${socket.id}`);
 
     // ── Student joins ──
-    socket.on("student:join", (data: { name: string }, callback?: (res: any) => void) => {
+    socket.on("student:join", (data: { name: string }, callback?: (res: unknown) => void) => {
       const name = (data.name || "").trim();
       if (!name) {
         callback?.({ success: false, error: "Name is required" });
         return;
       }
 
-      // Check if student with same name already exists (reconnection)
+      // Check for reconnection by name
       let existingStudent: Student | undefined;
       for (const [, student] of Array.from(session.students.entries())) {
         if (student.name === name) {
@@ -75,93 +88,130 @@ export function initSocketServer(httpServer: HttpServer): Server {
       }
 
       if (existingStudent) {
-        // Reconnection: update socket id
+        // Reconnect: reassign socket id
         session.students.delete(existingStudent.id);
-        existingStudent.id = socket.id;
-        session.students.set(socket.id, existingStudent);
-        
-        // Transfer vote mapping
-        for (const [oldId, vote] of Array.from(session.votes.entries())) {
-          if (oldId === existingStudent.id || Array.from(session.students.values()).find(s => s.name === name && s.vote === vote)) {
-            session.votes.delete(oldId);
-            session.votes.set(socket.id, vote);
-            break;
+        // Transfer DP vote mappings
+        for (const dp of [1, 2, 3, 4]) {
+          const oldVote = session.dpVotes[dp]?.get(existingStudent.id);
+          if (oldVote !== undefined) {
+            session.dpVotes[dp].delete(existingStudent.id);
+            session.dpVotes[dp].set(socket.id, oldVote);
           }
         }
+        existingStudent.id = socket.id;
+        session.students.set(socket.id, existingStudent);
       } else {
         const student: Student = {
           id: socket.id,
           name,
           connectedAt: Date.now(),
-          voted: false,
+          dpVotes: {},
         };
         session.students.set(socket.id, student);
       }
 
-      socketToStudent.set(socket.id, name);
+      socketToName.set(socket.id, name);
       socket.join("students");
 
-      // Send current state to the joining student
+      const dp = session.activeVotingDP;
+      const hasVoted = dp > 0 && existingStudent?.dpVotes?.[dp] !== undefined;
+
       callback?.({
         success: true,
         currentSlide: session.currentSlide,
+        currentStep: session.currentStep,
         votingOpen: session.votingOpen,
-        hasVoted: existingStudent?.voted || false,
+        activeVotingDP: session.activeVotingDP,
+        hasVoted,
+        myVote: dp > 0 ? existingStudent?.dpVotes?.[dp] : undefined,
       });
 
-      // Notify teacher of updated student list
       io.to("teacher").emit("session:students", getStudentList());
       io.to("teacher").emit("session:studentCount", session.students.size);
     });
 
     // ── Teacher joins ──
-    socket.on("teacher:join", (callback?: (res: any) => void) => {
+    socket.on("teacher:join", (callback?: (res: unknown) => void) => {
       socket.join("teacher");
       callback?.({
         success: true,
         currentSlide: session.currentSlide,
+        currentStep: session.currentStep,
+        currentDP: session.currentDP,
         students: getStudentList(),
         studentCount: session.students.size,
-        voteTally: getVoteTally(),
+        voteTally: getVoteTally(session.activeVotingDP),
+        voteCount: getVoteCount(session.activeVotingDP),
         votingOpen: session.votingOpen,
+        activeVotingDP: session.activeVotingDP,
         resultsRevealed: session.resultsRevealed,
-        totalVotes: session.votes.size,
       });
     });
 
     // ── Teacher navigates slides ──
-    socket.on("teacher:setSlide", (data: { slideId: number }) => {
+    socket.on("teacher:setSlide", (data: { slideId: number; step: number; dp: number }) => {
       session.currentSlide = data.slideId;
-      
-      // Auto-open voting on slide 5 (options slide)
-      if (data.slideId === 5) {
-        session.votingOpen = true;
-      }
-      
-      // Broadcast to all students
+      session.currentStep = data.step ?? 0;
+      session.currentDP = data.dp ?? 0;
+
+      // Broadcast slide change to students (students only need to know if voting is open)
       io.to("students").emit("session:slideChanged", {
         slideId: data.slideId,
         votingOpen: session.votingOpen,
+        activeVotingDP: session.activeVotingDP,
       });
-      
-      // Also confirm to teacher
+
       io.to("teacher").emit("session:slideChanged", {
         slideId: data.slideId,
+        step: session.currentStep,
         votingOpen: session.votingOpen,
+        activeVotingDP: session.activeVotingDP,
       });
     });
 
-    // ── Teacher toggles voting ──
-    socket.on("teacher:toggleVoting", (data: { open: boolean }) => {
-      session.votingOpen = data.open;
-      io.to("students").emit("session:votingStatus", { open: data.open });
-      io.to("teacher").emit("session:votingStatus", { open: data.open });
+    // ── Teacher advances step within slide ──
+    socket.on("teacher:setStep", (data: { step: number }) => {
+      session.currentStep = data.step;
+      io.to("teacher").emit("session:stepChanged", { step: data.step });
+    });
+
+    // ── Teacher opens voting for a specific DP ──
+    socket.on("teacher:openVoting", (data: { dp: number }) => {
+      session.votingOpen = true;
+      session.activeVotingDP = data.dp;
+      session.resultsRevealed = false;
+      io.to("students").emit("session:votingStatus", {
+        open: true,
+        dp: data.dp,
+      });
+      io.to("teacher").emit("session:votingStatus", {
+        open: true,
+        dp: data.dp,
+        voteCount: getVoteCount(data.dp),
+        studentCount: session.students.size,
+      });
+    });
+
+    // ── Teacher closes voting ──
+    socket.on("teacher:closeVoting", () => {
+      session.votingOpen = false;
+      io.to("students").emit("session:votingStatus", { open: false, dp: session.activeVotingDP });
+      io.to("teacher").emit("session:votingStatus", {
+        open: false,
+        dp: session.activeVotingDP,
+        voteCount: getVoteCount(session.activeVotingDP),
+      });
     });
 
     // ── Teacher reveals results ──
     socket.on("teacher:revealResults", () => {
       session.resultsRevealed = true;
-      io.to("teacher").emit("session:voteTally", getVoteTally());
+      io.to("teacher").emit("session:voteTally", {
+        dp: session.activeVotingDP,
+        tally: getVoteTally(session.activeVotingDP),
+        voteCount: getVoteCount(session.activeVotingDP),
+        studentCount: session.students.size,
+      });
     });
 
     // ── Teacher hides results ──
@@ -170,24 +220,45 @@ export function initSocketServer(httpServer: HttpServer): Server {
       io.to("teacher").emit("session:resultsHidden", {});
     });
 
-    // ── Teacher resets session ──
+    // ── Teacher resets entire session ──
     socket.on("teacher:resetSession", () => {
       session.currentSlide = 1;
-      session.votes.clear();
+      session.currentStep = 0;
+      session.currentDP = 0;
       session.votingOpen = false;
+      session.activeVotingDP = 0;
       session.resultsRevealed = false;
+      for (const dp of [1, 2, 3, 4]) {
+        session.dpVotes[dp].clear();
+      }
       for (const student of Array.from(session.students.values())) {
-        student.voted = false;
-        student.vote = undefined;
+        student.dpVotes = {};
       }
       io.to("students").emit("session:reset", {});
       io.to("teacher").emit("session:reset", {});
     });
 
+    // ── Teacher resets votes for a specific DP ──
+    socket.on("teacher:resetDPVotes", (data: { dp: number }) => {
+      const dp = data.dp;
+      session.dpVotes[dp]?.clear();
+      for (const student of Array.from(session.students.values())) {
+        delete student.dpVotes[dp];
+      }
+      io.to("students").emit("session:dpVotesReset", { dp });
+      io.to("teacher").emit("session:dpVotesReset", { dp });
+    });
+
     // ── Student votes ──
-    socket.on("student:vote", (data: { optionId: string }, callback?: (res: any) => void) => {
+    socket.on("student:vote", (data: { optionId: string; dp: number }, callback?: (res: unknown) => void) => {
       if (!session.votingOpen) {
         callback?.({ success: false, error: "Voting is not open" });
+        return;
+      }
+
+      const dp = data.dp || session.activeVotingDP;
+      if (dp !== session.activeVotingDP) {
+        callback?.({ success: false, error: "Wrong decision point" });
         return;
       }
 
@@ -197,8 +268,8 @@ export function initSocketServer(httpServer: HttpServer): Server {
         return;
       }
 
-      if (student.voted) {
-        callback?.({ success: false, error: "Already voted" });
+      if (student.dpVotes[dp] !== undefined) {
+        callback?.({ success: false, error: "Already voted for this decision point" });
         return;
       }
 
@@ -208,27 +279,31 @@ export function initSocketServer(httpServer: HttpServer): Server {
         return;
       }
 
-      student.voted = true;
-      student.vote = data.optionId;
-      session.votes.set(socket.id, data.optionId);
+      student.dpVotes[dp] = data.optionId;
+      session.dpVotes[dp].set(socket.id, data.optionId);
 
-      callback?.({ success: true });
+      callback?.({ success: true, optionId: data.optionId });
 
-      // Notify teacher of updated counts
       io.to("teacher").emit("session:students", getStudentList());
-      io.to("teacher").emit("session:voteCount", session.votes.size);
-      
-      // If results already revealed, send updated tally
+      io.to("teacher").emit("session:voteCount", {
+        dp,
+        count: getVoteCount(dp),
+      });
+
       if (session.resultsRevealed) {
-        io.to("teacher").emit("session:voteTally", getVoteTally());
+        io.to("teacher").emit("session:voteTally", {
+          dp,
+          tally: getVoteTally(dp),
+          voteCount: getVoteCount(dp),
+          studentCount: session.students.size,
+        });
       }
     });
 
     // ── Disconnect ──
     socket.on("disconnect", () => {
       console.log(`[Socket] Client disconnected: ${socket.id}`);
-      // Don't remove student on disconnect — allow reconnection
-      // Just log it
+      // Keep student in session for reconnection
     });
   });
 

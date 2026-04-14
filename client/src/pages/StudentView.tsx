@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useSocket } from "@/hooks/useSocket";
-import { useLanguage, labels } from "@/contexts/LanguageContext";
-import { slides } from "@shared/slideContent";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { dpOptions } from "@shared/slideContent";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,17 +9,14 @@ import { CheckCircle2, Globe, Wifi, WifiOff, Clock } from "lucide-react";
 
 const OPTION_COLORS = ["#3b82f6", "#10b981", "#f59e0b"];
 
-// Extract voting options from slide 5 (the options slide)
-const votingSlide = slides.find((s) => s.id === 5);
-const votingOptions = votingSlide?.options || [];
-
 export default function StudentView() {
   const { connected, emit, on } = useSocket();
-  const { lang, toggleLang, t } = useLanguage();
+  const { lang, toggleLang } = useLanguage();
 
   const [name, setName] = useState("");
   const [joined, setJoined] = useState(false);
   const [votingOpen, setVotingOpen] = useState(false);
+  const [activeVotingDP, setActiveVotingDP] = useState(0);
   const [hasVoted, setHasVoted] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -41,6 +38,7 @@ export default function StudentView() {
         if (res?.success) {
           setJoined(true);
           setVotingOpen(res.votingOpen);
+          setActiveVotingDP(res.activeVotingDP || 0);
           setHasVoted(res.hasVoted || false);
           localStorage.setItem("esg-student-name", studentName.trim());
           setError("");
@@ -63,40 +61,52 @@ export default function StudentView() {
   const handleVote = useCallback(() => {
     if (!selectedOption || hasVoted || submitting) return;
     setSubmitting(true);
-    emit("student:vote", { optionId: selectedOption }, (res: any) => {
+    emit("student:vote", { optionId: selectedOption, dp: activeVotingDP }, (res: any) => {
       setSubmitting(false);
       if (res?.success) {
         setHasVoted(true);
+        setSelectedOption(null);
       } else {
         setError(res?.error || "Vote failed");
       }
     });
-  }, [selectedOption, hasVoted, submitting, emit]);
+  }, [selectedOption, hasVoted, submitting, activeVotingDP, emit]);
 
-  // Listen for events
+  // Listen for socket events
   useEffect(() => {
     if (!connected) return;
     const unsubs = [
-      on("session:votingStatus", (data: { open: boolean }) => {
+      on("session:votingStatus", (data: { open: boolean; dp: number }) => {
         setVotingOpen(data.open);
+        setActiveVotingDP(data.dp);
+        // Reset vote state when voting opens for a new DP
+        setHasVoted(false);
+        setSelectedOption(null);
       }),
-      on("session:slideChanged", (data: { slideId: number; votingOpen: boolean }) => {
-        setVotingOpen(data.votingOpen);
+      on("session:dpVotesReset", (data: { dp: number }) => {
+        if (data.dp === activeVotingDP) {
+          setHasVoted(false);
+          setSelectedOption(null);
+        }
       }),
       on("session:reset", () => {
         setHasVoted(false);
         setSelectedOption(null);
         setVotingOpen(false);
+        setActiveVotingDP(0);
       }),
     ];
     return () => { unsubs.forEach((u) => u?.()); };
-  }, [connected, on]);
+  }, [connected, on, activeVotingDP]);
+
+  const votingOptions = dpOptions[activeVotingDP] || [];
+  const dpLabel = activeVotingDP === 0 ? "Intro" : `DP${activeVotingDP}`;
 
   // ── Join Screen ──
   if (!joined) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col">
-        <StudentHeader lang={lang} toggleLang={toggleLang} t={t} />
+        <StudentHeader lang={lang} toggleLang={toggleLang} />
         <div className="flex-1 flex items-center justify-center p-6">
           <Card className="w-full max-w-sm shadow-lg">
             <CardContent className="p-6">
@@ -104,15 +114,17 @@ export default function StudentView() {
                 <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <UsersIcon className="h-8 w-8 text-blue-600" />
                 </div>
-                <h2 className="text-xl font-bold text-slate-900">{t(labels.joinSession)}</h2>
+                <h2 className="text-xl font-bold text-slate-900">
+                  {lang === "en" ? "Join the Session" : "加入课堂"}
+                </h2>
                 <p className="text-sm text-slate-500 mt-1">
-                  {lang === "en" ? "ESG Executive Compensation Case" : "ESG高管薪酬案例"}
+                  {lang === "en" ? "ESG Executive Compensation" : "ESG高管薪酬案例"}
                 </p>
               </div>
 
               <div className="space-y-4">
                 <Input
-                  placeholder={t(labels.enterName)}
+                  placeholder={lang === "en" ? "Enter your name" : "输入你的姓名"}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleJoin()}
@@ -121,7 +133,7 @@ export default function StudentView() {
                 />
                 {error && <p className="text-sm text-red-600">{error}</p>}
                 <Button onClick={handleJoin} className="w-full h-12 text-base font-semibold" disabled={!connected}>
-                  {!connected ? t(labels.connecting) : t(labels.join)}
+                  {!connected ? (lang === "en" ? "Connecting..." : "连接中...") : (lang === "en" ? "Join" : "加入")}
                 </Button>
               </div>
 
@@ -129,12 +141,12 @@ export default function StudentView() {
                 {connected ? (
                   <>
                     <Wifi className="h-3 w-3 text-green-500" />
-                    <span className="text-green-600">{t(labels.connected)}</span>
+                    <span className="text-green-600">{lang === "en" ? "Connected" : "已连接"}</span>
                   </>
                 ) : (
                   <>
                     <WifiOff className="h-3 w-3 text-red-500" />
-                    <span className="text-red-600">{t(labels.disconnected)}</span>
+                    <span className="text-red-600">{lang === "en" ? "Disconnected" : "未连接"}</span>
                   </>
                 )}
               </div>
@@ -149,14 +161,20 @@ export default function StudentView() {
   if (hasVoted) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col">
-        <StudentHeader lang={lang} toggleLang={toggleLang} t={t} />
+        <StudentHeader lang={lang} toggleLang={toggleLang} />
         <div className="flex-1 flex items-center justify-center p-6">
           <div className="text-center max-w-sm">
             <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <CheckCircle2 className="h-12 w-12 text-green-600" />
             </div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-3">{t(labels.voted)}</h2>
-            <p className="text-base text-slate-600 leading-relaxed">{t(labels.votedMessage)}</p>
+            <h2 className="text-2xl font-bold text-slate-900 mb-3">
+              {lang === "en" ? "Vote Submitted!" : "投票已提交！"}
+            </h2>
+            <p className="text-base text-slate-600 leading-relaxed">
+              {lang === "en"
+                ? "Your vote has been recorded. Please wait for the next question."
+                : "你的投票已被记录。请等待下一个问题。"}
+            </p>
           </div>
         </div>
       </div>
@@ -167,13 +185,15 @@ export default function StudentView() {
   if (votingOpen && votingOptions.length > 0) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col">
-        <StudentHeader lang={lang} toggleLang={toggleLang} t={t} />
+        <StudentHeader lang={lang} toggleLang={toggleLang} />
         <div className="flex-1 p-4 overflow-auto">
           <div className="max-w-md mx-auto">
             <h2 className="text-lg font-bold text-slate-900 mb-1 text-center">
               {lang === "en" ? "Cast Your Vote" : "请投票"}
             </h2>
-            <p className="text-sm text-slate-500 mb-5 text-center">{t(labels.selectOption)}</p>
+            <p className="text-sm text-slate-500 mb-5 text-center">
+              {lang === "en" ? "Select an option below" : "选择下面的选项"}
+            </p>
 
             <div className="space-y-3 mb-6">
               {votingOptions.map((opt, i) => (
@@ -213,7 +233,7 @@ export default function StudentView() {
             >
               {submitting
                 ? (lang === "en" ? "Submitting..." : "提交中...")
-                : t(labels.submit)}
+                : (lang === "en" ? "Submit Vote" : "提交投票")}
             </Button>
           </div>
         </div>
@@ -224,7 +244,7 @@ export default function StudentView() {
   // ── Waiting Screen (voting not open yet) ──
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      <StudentHeader lang={lang} toggleLang={toggleLang} t={t} />
+      <StudentHeader lang={lang} toggleLang={toggleLang} />
       <div className="flex-1 flex items-center justify-center p-6">
         <div className="text-center max-w-sm">
           <div className="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -234,7 +254,9 @@ export default function StudentView() {
             {lang === "en" ? "You're Connected!" : "已成功连接！"}
           </h2>
           <p className="text-base text-slate-500 leading-relaxed">
-            {t(labels.waitingForSlide)}
+            {lang === "en"
+              ? "Waiting for the teacher to open voting..."
+              : "等待教师开启投票..."}
           </p>
           <p className="text-sm text-slate-400 mt-4">
             {lang === "en"
@@ -252,21 +274,21 @@ export default function StudentView() {
 function StudentHeader({
   lang,
   toggleLang,
-  t,
 }: {
   lang: "en" | "zh";
   toggleLang: () => void;
-  t: (text: { en: string; zh: string }) => string;
 }) {
   return (
     <header className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
       <div>
-        <h1 className="text-base font-bold text-slate-900">{t(labels.decisionPoint1)}</h1>
-        <p className="text-xs text-slate-500">{t(labels.esgLinkedPay)}</p>
+        <h1 className="text-base font-bold text-slate-900">
+          {lang === "en" ? "Aegis Global Materials" : "盾牌全球材料集团"}
+        </h1>
+        <p className="text-xs text-slate-500">{lang === "en" ? "ESG Compensation Case" : "ESG薪酬案例"}</p>
       </div>
       <Button variant="ghost" size="sm" onClick={toggleLang} className="gap-1 text-xs">
         <Globe className="h-3.5 w-3.5" />
-        {t(labels.language)}
+        {lang === "en" ? "中文" : "EN"}
       </Button>
     </header>
   );
